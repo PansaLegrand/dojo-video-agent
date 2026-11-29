@@ -20,3 +20,17 @@ it('keeps containment, collision and size preservation checks for CSS-valued pos
 it('accepts layout-equivalent heading lengths but rejects moving a color-only heading',()=>{
  const f=draftFixture('title','open-source'),d=structuredClone(f.document);Object.assign(d.items[0].node.style!,{color:'#ffffff',left:'40px',top:'70px',width:'87.5%',height:'70px'});expect(gradeDraftFixture(f,d,trace,previews).passed).toBe(true);d.items[0].node.style!.top='30%';expect(gradeDraftFixture(f,d,trace,previews).passed).toBe(false);
 });
+
+it('allows initial draft repairs while requiring the later visual repair and its inspect-review-preview sequence',()=>{
+ const f=draftFixture('blocks','open-source'),d=structuredClone(f.document);d.items[0].node.style!.left=360;
+ const repaired=[...sequence.slice(0,4),'patch_edit_draft','inspect_edit_draft','review_edit',...sequence.slice(4)];
+ const build=(names:string[])=>names.map(name=>({calls:[{name}],imageParts:2}));
+ expect(gradeDraftFixture(f,d,build(repaired),previews).passed).toBe(true);
+ const lastPatch=repaired.lastIndexOf('patch_edit_draft');
+ for(const omitted of ['inspect_edit_draft','review_edit']){
+  const missing=repaired.filter((name,index)=>!(index>lastPatch&&name===omitted));
+  expect(gradeDraftFixture(f,d,build(missing),previews).passed).toBe(false);
+ }
+ const onlyPreparation=repaired.filter((name,index)=>!(index>repaired.indexOf('request_project_preview')&&name==='patch_edit_draft'));
+ expect(gradeDraftFixture(f,d,build(onlyPreparation),previews).passed).toBe(false);
+});
