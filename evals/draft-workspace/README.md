@@ -57,3 +57,37 @@ percentage and translation representations are accepted; original size, linear
 transform, unrelated state, heading placement, containment and non-overlap remain
 checked. The earlier offline reports remain retained. This prevents syntax-only
 false failures without relaxing the visual outcome or preview trajectory.
+
+After the first actual-model case, grader revision
+`controlled-draft-v3-repair-order` corrects an ordering-only false failure. Draft
+editing before the first preview is allowed; a later pixel-informed patch must
+still be followed by inspection, review, a second preview and finalization. The
+original visible baseline fault and all geometry/preservation/pixel checks remain.
+The original failed grade and trial status are retained. A saved-output regrade
+validates the original paid requests/responses, trace image coverage, source
+snapshot, owned receipt/JPEG hashes and final document before writing a new report.
+
+```sh
+# Read-only replay against original immutable authoring output (zero provider calls):
+node --import tsx evals/draft-workspace/regrade.mts \
+  --output test-results/owned-draft-preview-2026-11-30/live \
+  --trial initial-blocks-open-source
+# Explicit single paid independent visual review, with the key supplied privately:
+node --import tsx evals/draft-workspace/regrade.mts \
+  --output test-results/owned-draft-preview-2026-11-30/live \
+  --trial initial-blocks-open-source --live
+# Select the saved regrade and the three subsequent, independently judged cases:
+node --import tsx evals/draft-workspace/aggregate.mts \
+  --output test-results/owned-draft-preview-2026-11-30/live \
+  --trials initial-blocks-open-source,repair-order-v3-blocks-commercial-web,repair-order-v3-title-open-source,repair-order-v3-title-commercial-web
+```
+
+The paid regrade sends only `fixture.visualIntent` and the original before/after
+images. Tool ordering is independently checked from recorded traces; unobservable
+protocol steps and audio belong in limitations, not invented visual defects.
+This scope was established before the first visual-review request. The new visual
+report is recorded separately in `ledger.regrades`; the original failed trial is
+not relabelled. Aggregation requires all four distinct task/host pairs, unchanged
+runtime/adapter hashes, grader/test/docs-only source differences, validated output
+identity, and passing independent reviews. It does not pool changed product code
+or establish broad creative reliability.
