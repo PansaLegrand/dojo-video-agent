@@ -371,8 +371,10 @@ export async function createOpenSourceCreativeSession(options: {
   model: LanguageModel;
   skillsDirectory: string;
   useCurrentLocalCatalog?: boolean;
+  candidateAuthoring?: boolean;
   settleTimeoutMs?: number;
   browser?: NonNullable<ConstructorParameters<typeof AgentService>[7]>["browser"];
+  browserFactory?: (store: ProjectStore) => NonNullable<ConstructorParameters<typeof AgentService>[7]>["browser"];
   signal: AbortSignal;
 }) {
   const store = new ProjectStore(options.directory);
@@ -396,6 +398,7 @@ export async function createOpenSourceCreativeSession(options: {
     },
   };
   // Model factory lets the service keep its normal immutable provider binding.
+  const browser = options.browserFactory?.(store) ?? options.browser;
   const agent = new AgentService(
     store,
     () => counted,
@@ -404,7 +407,7 @@ export async function createOpenSourceCreativeSession(options: {
     "review",
     undefined,
     "local-editor-v14",
-    { ...(catalog ? {newRunSkills:catalog.newRunSkills} : {}), ...(options.browser ? {browser:options.browser} : {}) },
+    { ...(catalog ? {newRunSkills:catalog.newRunSkills} : {}), ...(options.candidateAuthoring ? {visualReview:true} : {}), ...(browser ? {browser} : {}) },
   );
   async function settle(id: string): Promise<StoredRun> {
     return waitForCreativeRun(async()=> (await store.read(project.id)).runs.find(run=>run.id===id),options.signal,options.settleTimeoutMs);

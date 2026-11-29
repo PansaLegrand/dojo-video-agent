@@ -1,3 +1,4 @@
+import {fixturePreviewHost} from "./preview-host.mjs";
 import {workflowAuthorization} from "./authorization";
 import {fixtureSourceHost} from './source-host.mjs';
 import fs from 'node:fs/promises';import path from 'node:path';import {pathToFileURL} from 'node:url';import assert from 'node:assert/strict';import {execFileSync} from 'node:child_process';
@@ -10,6 +11,7 @@ const agent=process.cwd(),web=path.resolve('../dojo-video-web'),worker=path.join
 const option=(name:string,fallback:string)=>{const at=process.argv.indexOf(name);return at<0?fallback:process.argv[at+1]};
 const root=path.resolve(option('--output',live?'test-results/workflow-reliability-2026-11-24/live':'test-results/workflow-reliability-2026-11-24/reference')),cohort=option('--cohort','initial');
 if(!/^[a-z0-9-]{1,50}$/.test(cohort))throw Error('Invalid cohort');await fs.mkdir(root,{recursive:true,mode:0o700});
+const qualificationPolicy=option('--qualification-policy','workflow-v1');if(!['workflow-v1','workflow-v2'].includes(qualificationPolicy))throw Error('Unknown workflow policy');
 const fixture=await workflowFixtures();const fixtureFile=path.join(root,cohort==='initial'?'fixtures.json':'fixtures-'+cohort+'.json'),fixtureBytes=JSON.stringify(fixture,null,2)+'\n';
 try{assert.equal(await fs.readFile(fixtureFile,'utf8'),fixtureBytes,'Frozen fixtures changed')}catch(error:any){if(error.code!=='ENOENT')throw error;await fs.writeFile(fixtureFile,fixtureBytes,{flag:'wx',mode:0o600})}
 const sources=[await captureCreativeSource(agent,'open-source'),await captureCreativeSource(web,'commercial-web'),await captureCreativeSource(worker,'commercial-worker')];if(live)assert(sources.every(s=>!s.dirty),'Commit the tested candidate before paid dispatch');
@@ -26,8 +28,9 @@ campaign.ledger.acceptance??={version:'workflow-v1',workflows:['speech','chart',
 const unknown=(host:string,scenario:string,repetition:number)=>campaign.ledger.requests.some((r:any)=>r.phase==='unknown'&&r.host===host&&r.scenario===scenario&&r.repetition===repetition);
 const slots=fixture.workflows.flatMap((workflow:any)=>['open-source','commercial-web'].flatMap(host=>[1,2,3].filter(repetition=>!unknown(host,workflow.id,repetition)).slice(0,2).map(repetition=>({workflow:workflow.id,host,repetition}))));
 campaign.ledger.cohorts??=[];const priorCohort=campaign.ledger.cohorts.find((c:any)=>c.id===cohort);
+if(priorCohort)assert.equal(priorCohort.qualificationPolicy??'workflow-v1',qualificationPolicy,'Frozen qualification policy changed');
 if(priorCohort)assert.deepEqual(priorCohort.sourceCommits,sources.map(s=>s.commit),'Cohort source changed; choose a new cohort without resetting the budget');
-else campaign.ledger.cohorts.push({id:cohort,sourceCommits:sources.map(s=>s.commit),fixtureFile:path.basename(fixtureFile),graderVersion:'workflow-v3',reviewerVersion:'workflow-v4-source-references',sourceInspection:'owned-fixture-pixels-v1',driverWaitMs:915000,slots,expected:12,reservePolicy:'Use two preplanned independent wording variants per host/workflow; original unknown journeys never retry. At most three distinct variants are available.'});
+else campaign.ledger.cohorts.push({id:cohort,qualificationPolicy,sourceCommits:sources.map(s=>s.commit),fixtureFile:path.basename(fixtureFile),graderVersion:'workflow-v3',reviewerVersion:'workflow-v4-source-references',sourceInspection:qualificationPolicy==='workflow-v2'?'owned-fixture-and-candidate-pixels-v2':'owned-fixture-pixels-v1',driverWaitMs:915000,slots,expected:12,reservePolicy:'Use two preplanned independent wording variants per host/workflow; original unknown journeys never retry. At most three distinct variants are available.'});
 const activeSlots=priorCohort?.slots??slots;
 await campaign.persist();
 const save=async(file:string,value:unknown)=>fs.writeFile(file,JSON.stringify(value,null,2)+'\n',{flag:'wx',mode:0o600});
@@ -42,18 +45,19 @@ try{
   assert(await unchanged(),'Frozen candidate changed');
   const directory=path.join(root,caseId);await fs.mkdir(directory,{mode:0o700});
   const trial:any={caseId,workflow:workflow.id,host,repetition,cohort,sourceCommits:sources.map(s=>s.commit),fixtureFile:path.basename(fixtureFile),status:'running',startedAt:new Date().toISOString(),turns:[]};campaign.ledger.trials.push(trial);await campaign.persist();
-  const sourceHost=fixtureSourceHost(fixture.files,path.join(directory,'source-inspections'))!;
+  const previews=qualificationPolicy==='workflow-v2'?fixturePreviewHost(fixture.files,path.join(directory,'visual-inspections'),{webRoot:web}):undefined;
+  const sourceHost=previews??fixtureSourceHost(fixture.files,path.join(directory,'source-inspections'))!;
   let local:any,document=structuredClone(workflow.document),history:any[]=[],manual:any;
   const guarded={get identity(){return campaign.model.identity},complete:async(...args:any[])=>{assert(await unchanged(),'Frozen candidate changed');return campaign.model.complete(...args)}};
   try{
    campaign.setContext({host,scenario:workflow.id,repetition,turn:1});
-   if(host==='open-source')local=await createOpenSourceCreativeSession({scenario:{id:caseId,document},directory:path.join(directory,'store'),model:guarded,skillsDirectory:path.join(agent,'skills'),useCurrentLocalCatalog:true,settleTimeoutMs:915_000,browser:sourceHost,signal:signal.signal});
+   if(host==='open-source')local=await createOpenSourceCreativeSession({scenario:{id:caseId,document},directory:path.join(directory,'store'),model:guarded,skillsDirectory:path.join(agent,'skills'),useCurrentLocalCatalog:true,candidateAuthoring:qualificationPolicy==='workflow-v2',settleTimeoutMs:915_000,...(previews?{browserFactory:(store:any)=>previews.local(store)}:{browser:sourceHost}),signal:signal.signal});
    for(const [index,instruction]of workflow.variants[repetition-1].entries()){
     const turn=index+1;campaign.setContext({host,scenario:workflow.id,repetition,turn});
     if(workflow.id==='chart'&&turn===2){const labels=allNodes(document).filter(({node}:any)=>(node.text??'').trim()==='W1');assert.equal(labels.length,1,'Manual edit needs one actual authored W1 label');manual={itemId:labels[0].item.id,nodeId:labels[0].node.id};const commands:any[]=[{type:'set',target:{kind:'node',...manual},path:['text'],value:'Week one'},{type:'set',target:{kind:'node',...manual},path:['style','color'],value:'#86DAD6'}];document=local?(await local.manualEdit(commands)).document:executeVideoProjectCommands(document,commands).document;await save(path.join(directory,'manual-edit.json'),{manual,commands,document});}
     const td=path.join(directory,'turn-'+turn);await fs.mkdir(td);const before=structuredClone(document),entry:any={turn,instruction,status:'running',requestStart:campaign.budget.requests.length};trial.turns.push(entry);await campaign.persist();await save(path.join(td,'before.json'),before);console.log(JSON.stringify({caseId,turn,status:'authoring',requests:campaign.budget.requests.length,accountedUsd:campaign.budget.accountedUsd}));
     assert(await unchanged(),'Frozen candidate changed');
-    const result=local?await local.run(instruction,turn):await adapter.runCreativeWebTurn({document,instruction,history,model:guarded,signal:signal.signal,qualificationPolicy:'workflow-v1',sourceInspection:sourceHost,toolPolicy:(name:string)=>workerToolPolicy.stagedToolPolicy(name,true),onFailure:(value:unknown)=>save(path.join(td,'failure-diagnostics.json'),value)});
+    const result=local?await local.run(instruction,turn):await adapter.runCreativeWebTurn({document,instruction,history,model:guarded,signal:signal.signal,qualificationPolicy,sourceInspection:sourceHost,toolPolicy:(name:string)=>workerToolPolicy.stagedToolPolicy(name,true,qualificationPolicy==='workflow-v2'),onFailure:(value:unknown)=>save(path.join(td,'failure-diagnostics.json'),value)});
     await save(path.join(td,'result.json'),result);document=result.document;history=result.history;await save(path.join(td,'document.json'),document);await save(path.join(td,'scene.json'),result.scene);entry.status='authored';entry.requests=campaign.budget.requests.length-entry.requestStart;entry.outcome=result.result.outcome;entry.reviewed=result.result.reviewed;await campaign.persist();
     assert.equal(result.result.outcome,'edit','A requested edit did not finish');assert(result.result.reviewed,'Edit has no successful native review');
     assert(await unchanged(),'Frozen candidate changed');
@@ -66,7 +70,7 @@ try{
    }
    trial.status=trial.turns.length===workflow.variants[repetition-1].length&&trial.turns.every((t:any)=>t.status==='exported-awaiting-independent-review')?'exported-awaiting-independent-review':'incomplete';
   }catch(error:any){trial.status='failed';trial.error=String(error.message).slice(0,2000);const unfinished=trial.turns.at(-1);if(unfinished?.status==='running'){unfinished.status='failed';unfinished.error=trial.error;}console.log(JSON.stringify({caseId,status:trial.status,error:trial.error}));if(/budget exhausted|Three independent provider failures|Frozen candidate changed/.test(trial.error))throw error}
-  finally{await local?.close();trial.finishedAt=new Date().toISOString();await campaign.persist()}
+  finally{await local?.close();await previews?.close();trial.finishedAt=new Date().toISOString();await campaign.persist()}
   if(process.argv.includes('--stop-on-failure')&&trial.status!=='exported-awaiting-independent-review')break workflowCases;
  }
 }finally{await campaign.close()}

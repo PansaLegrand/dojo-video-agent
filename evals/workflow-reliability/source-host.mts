@@ -8,10 +8,11 @@ const hash=(v:Uint8Array|string)=>createHash('sha256').update(v).digest('hex');
 /** Actual pixels from the immutable, task-authorized local qualification corpus.
  * Only these source IDs can be inspected. This is a fixture consent adapter, not
  * production UI consent or a new source of upload/generation authority. */
-export function fixtureSourceHost(files:any[],directory:string):NonNullable<ConstructorParameters<typeof AgentService>[7]>['browser'] {
- const records=new Map<string,{ref:EditorVisualInputRef;frames:ResolvedVisualFrame[]}>();
+export function fixtureSourceHost(files:any[],directory:string) {
+ const records=new Map<string,{projectId:string;runId:string;ref:EditorVisualInputRef;frames:ResolvedVisualFrame[]}>();
+ const resolveFrames=async(projectId:string,runId:string,ref:EditorVisualInputRef,signal:AbortSignal)=>{signal.throwIfAborted();const saved=records.get(ref.requestRef.id);if(!saved||saved.projectId!==projectId||saved.runId!==runId||completionCanonical(ref)!==completionCanonical(saved.ref))throw Error('Inspection receipt is not owned by this fixture host.');return saved.frames};
  return {
-  tools(projectId,runId,request){
+  tools(projectId:string,runId:string,request:import('../../packages/core/src/lib/video-project/agent-runtime').NativeAgentRequest){
    const document=parseVideoProjectDocument(request.document);
    const inspect=async(input:Record<string,unknown>,video:boolean)=>{
     const sourceId=String(input.sourceId),asset=document.assets[sourceId],source=document.sources[sourceId],file=files.find(f=>f.assetId===sourceId);
@@ -31,11 +32,12 @@ export function fixtureSourceHost(files:any[],directory:string):NonNullable<Cons
      metadata.push({sha256,byteLength:bytes.length,mimeType:'image/jpeg',width:info.width,height:info.height,sourceId,sourceRevision:source.revision,requestedMs,actualMs});
      frames.push({dataUrl:'data:image/jpeg;base64,'+bytes.toString('base64'),sha256,byteLength:bytes.length,label:{kind:'source-inspection',sourceId,sourceRevision:source.revision,sourceHash:file.sha256,requestedMs,actualMs,coverage:'requested-frames-only',audio:'not-inspected',originalWidth:asset.width,originalHeight:asset.height,consent:'task-owned fixture grant'}});
     }
-    const ref:EditorVisualInputRef={version:1,requestRef:{kind:'source-inspection',id,hash:scopeHash},receiptHash:hash(completionCanonical({scope,metadata})),frames:metadata};records.set(id,{ref,frames});await fs.writeFile(path.join(directory,scopeHash+'.json'),JSON.stringify({scope,ref},null,2));return{kind:'observation' as const,value:{visualInput:ref}};
+    const ref:EditorVisualInputRef={version:1,requestRef:{kind:'source-inspection',id,hash:scopeHash},receiptHash:hash(completionCanonical({scope,metadata})),frames:metadata};records.set(id,{projectId,runId,ref,frames});await fs.writeFile(path.join(directory,scopeHash+'.json'),JSON.stringify({scope,ref},null,2));return{kind:'observation' as const,value:{visualInput:ref}};
    };
    return createEditorHostTools<NativeAgentResult>({profile:'local-editor-v14',ports:{inspect_image:input=>inspect(input,false),sample_video_frames:input=>inspect(input,true)}}).map(tool=>({...tool,replaySafe:true,compactionSafe:false}));
   },
-  model(_projectId,_runId,model){return withLocalVisualInputs(model,async(ref,signal)=>{signal.throwIfAborted();const saved=records.get(ref.requestRef.id);if(!saved||completionCanonical(ref)!==completionCanonical(saved.ref))throw Error('Inspection receipt is not owned by this fixture host.');return saved.frames})},
+  resolveFrames,
+  model(projectId:string,runId:string,model:import('../../packages/agent/src/types').LanguageModel){return withLocalVisualInputs(model,(ref,signal)=>resolveFrames(projectId,runId,ref,signal))},
   previewEvidence:async()=>{throw Error('This source-inspection fixture does not claim candidate-preview evidence.')},
   cancel:async()=>{},
  };
