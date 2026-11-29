@@ -49,3 +49,11 @@ claim production UI consent, auth, billing or cloud publication coverage.
 new real candidate preview bridge for that separate workflow corpus. Its default
 `workflow-v1` remains the historical source-only behavior. Do not run that older
 campaign without appropriate remaining authorization.
+
+Before the first paid draft campaign, grader revision
+`controlled-draft-v2-engine-layout` replaces numeric coercion of CSS lengths with
+installed-engine layout bounds for geometry and pixel sampling. Equivalent pixel,
+percentage and translation representations are accepted; original size, linear
+transform, unrelated state, heading placement, containment and non-overlap remain
+checked. The earlier offline reports remain retained. This prevents syntax-only
+false failures without relaxing the visual outcome or preview trajectory.
