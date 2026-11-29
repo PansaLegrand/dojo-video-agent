@@ -1,3 +1,4 @@
+import { attachEditDraftWorkspace, type EditDraftPorts } from "./draft-workspace.js";
 import {
   previewInspectionSchema,
   previewRepairInspectionSchema,
@@ -296,6 +297,7 @@ export function createEditorToolset<T>(input: {
   snapshotHash?: string;
   previewSnapshotHash?: string;
   initialCompletionState?: CompletionState;
+  draftWorkspace?: EditDraftPorts;
 }) {
   const { ports } = input;
   const completion = usesCompletionPreflight(input.profile);
@@ -1361,6 +1363,11 @@ export function createEditorToolset<T>(input: {
         },
       };
     });
+  const draftWorkspace = input.draftWorkspace && completion && phase === "assemble" && previewAvailable && !!stages?.recordReview
+    ? attachEditDraftWorkspace({ tools, snapshotHash: input.snapshotHash!, ports: input.draftWorkspace,
+        invalidateReview: () => { if (state) { delete state.successfulReceipt; delete state.successfulReviewRef; delete state.successfulEdit; } },
+        repairClaimed: () => !!state?.previewRepair }) : undefined;
+  if (draftWorkspace) tools = draftWorkspace.tools;
   if (new Set(tools.map((tool) => tool.name)).size !== tools.length)
     throw new Error("Tool names must be unique.");
   if (phaseScoped)
@@ -1384,10 +1391,13 @@ export function createEditorToolset<T>(input: {
       return execute(args, signal);
     };
   }
+  const inventory = buildAgentInventory({ profile: input.profile, tools, skills });
+  if (draftWorkspace) inventory.tools = inventory.tools.map(tool => ["create_edit_draft","patch_edit_draft","inspect_edit_draft"].includes(tool.name) ? {...tool,owner:"portable" as const} : tool);
   return {
     tools,
     skills,
-    inventory: buildAgentInventory({ profile: input.profile, tools, skills }),
+    inventory,
+    restoreDraftWorkspace: draftWorkspace?.restoreDraftWorkspace,
     restoreCompletionState: (restored: CompletionState | undefined) => {
       if (
         state &&

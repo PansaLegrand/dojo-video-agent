@@ -408,6 +408,16 @@ export async function restoreCompletionStateFromMessages(
             name: call.function.name,
             arguments: call.function.arguments,
           });
+    // A successful owned draft mutation invalidates an earlier reviewed candidate.
+    // Do not clear frozen requirements or its already claimed preview allowance.
+    if (message.role === "tool" && typeof message.content === "string" && typeof message.tool_call_id === "string" &&
+      ["create_edit_draft", "patch_edit_draft"].includes(calls.get(message.tool_call_id)?.name ?? "")) {
+      const mutation: unknown = JSON.parse(message.content);
+      if (plain(mutation) && plain(mutation.draftWorkspace)) {
+        if (mutation.draftWorkspace.snapshotHash !== snapshotHash) throw Error("Draft mutation belongs to another snapshot.");
+        if (state) { delete state.successfulReceipt; delete state.successfulReviewRef; delete state.successfulEdit; }
+      }
+    }
     if (
       message.role !== "tool" ||
       typeof message.tool_call_id !== "string" ||

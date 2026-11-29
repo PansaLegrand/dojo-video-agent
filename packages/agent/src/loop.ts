@@ -11,6 +11,8 @@ import {
   usesPreviewRepair,
   usesAppendPreviewRepair,
   usesCompactReviewedProposals,
+  ownedDraftAuthoringGuide,
+  ownedDraftPlanningGuide,
   type PreviewRepairEvidence,
   type EditorStagePorts,
   type AgentProfile,
@@ -141,7 +143,7 @@ export async function runAgent(input: {
       toolNames: tools.map((tool) => tool.name),
       skills: toolset.skills,
       phase: input.stages?.phase,
-    }) +
+    }) + (tools.some(tool => tool.name === "create_edit_draft") ? "\n\n" + ownedDraftAuthoringGuide : request.authoring?.draftWorkspace === "owned-v1" && (input.stages?.phase ?? "planning") === "planning" ? "\n\n" + ownedDraftPlanningGuide : "") +
     (usesPagedReaders(input.profile ?? "local-editor-v1")
       ? "\n\nFor an explicitly edited montage declared by asset_sequence, an appended ending follows the complete edited non-ending content, including retained unrelated items. Set final composition duration to the ending end. For other ending requests preserve the original full timeline basis."
       : "");
@@ -182,11 +184,13 @@ export async function runAgent(input: {
   };
   if (port && usesCompletionPreflight(input.profile ?? "local-editor-v1")) {
     const saved = await checkpoint!.load();
+    const savedMessages = saved === null ? undefined : parseLoopCheckpoint(saved).messages;
+    const replayMessages = savedMessages && "restoreDraftWorkspace" in toolset && toolset.restoreDraftWorkspace ? await toolset.restoreDraftWorkspace(savedMessages) : savedMessages;
     toolset.restoreCompletionState(
       saved === null
         ? undefined
         : await kit.restoreCompletionStateFromMessages(
-            parseLoopCheckpoint(saved).messages,
+            replayMessages!,
             request.baseHash,
             input.stages
               ? {

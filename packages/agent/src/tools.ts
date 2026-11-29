@@ -1,3 +1,4 @@
+import { inspectNativeEditDraft } from "../../core/src/lib/video-project/draft-inspection";
 import { completeAuthoringObservation } from "../../core/src/lib/video-project/authoring-feedback";
 import { selectAgentKit, sourceRequirementValidation } from "./runtime-build";
 import { graphicsFeatureGrammar } from "../../core/src/lib/video-project/graphics-feature-grammar";
@@ -60,6 +61,7 @@ export type AgentTool = Omit<KitTool<NativeAgentResult>, "execute"> &
     "execute" | "replaySafe" | "compactionSafe"
   >;
 export const replaySafeNativeToolNames = [
+  "create_edit_draft", "patch_edit_draft", "inspect_edit_draft",
   "inspect_project",
   "read_skill",
   "search_transcript",
@@ -108,6 +110,7 @@ export function createVideoToolset(
   const kit = selectAgentKit(options.profile, options.agentKitVersion);
   const validateSourceRequirements = sourceRequirementValidation(options.profile, options.agentKitVersion);
   const toolset = kit.createEditorToolset<NativeAgentResult>({
+    ...(request.authoring?.draftWorkspace === "owned-v1" ? { draftWorkspace: { inspect: async (edit: unknown, query: import("../../agent-kit/src/index").EditDraftQuery, signal: AbortSignal) => inspectNativeEditDraft(request, options.stages ? await options.stages.resolvePreparedEdit(edit, signal) : edit, query) } } : {}),
     skills,
     profile: options.profile ?? "local-editor-v1",
     snapshotHash: request.baseHash,

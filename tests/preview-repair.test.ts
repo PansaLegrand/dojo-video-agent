@@ -977,3 +977,40 @@ it("a contact-sheet correction still requires the second owned candidate preview
   expect(after.candidateRef).not.toEqual(before.candidateRef);
   await expect(invoke("propose_edit",{reviewed:true,previewReport:{requestId:after.requestId,receiptHash:after.receiptHash,issues:[]}})).resolves.toMatchObject({kind:"terminal"});
 });
+
+it("owned draft append repair survives restart and includes prepared captions exactly once", async () => {
+  const f=await fixture({preparedCaptions:true});
+  f.request.authoring={...f.request.authoring,version:1,draftWorkspace:"owned-v1"};
+  let session=f.build(undefined,"local-editor-v14");
+  const messages:any[]=[];
+  const invoke=async(name:string,args:unknown)=>{
+    const id=`draft-call-${messages.length}`;
+    messages.push({role:"assistant",content:null,tool_calls:[{id,function:{name,arguments:JSON.stringify(args)}}]});
+    const result=await session.tools.find(tool=>tool.name===name)!.execute(args,signal());
+    if(result.kind==="observation")messages.push({role:"tool",tool_call_id:id,content:JSON.stringify(result.value)});
+    return result;
+  };
+  const assembly=f.edit("#ff0000");
+  const created:any=await invoke("create_edit_draft",{summary:assembly.summary,commands:assembly.commands});let draft=created.value.draftWorkspace.draft;
+  const original:any=await invoke("review_edit",{draft,requirements:f.requirements});expect(original.value.completionPreflight.status).toBe("passed");
+  const first=await preview(f,invoke);
+  const delta=[{type:"set",target:{kind:"node",itemId:"graphic",nodeId:"graphic"},path:["style","fill"],value:"#0000ff"},{type:"clear",target:{kind:"node",itemId:"graphic",nodeId:"graphic"},path:["style","backgroundColor"]}];
+  const patched:any=await invoke("patch_edit_draft",{draft,changes:[{index:assembly.commands.length,deleteCount:0,commands:delta}]});draft=patched.value.draftWorkspace.draft;
+  const projected=await (session as any).restoreDraftWorkspace(messages);
+  const beforeRepairState=await restoreCompletionStateFromMessages(projected,f.request.baseHash,{reviewReferences:true,previewRepair:true,appendPreviewRepair:true,resolvePreparedEdit:edit=>f.stages.resolvePreparedEdit(edit,signal())});
+  expect(beforeRepairState?.successfulReceipt).toBeUndefined();
+  session=f.build(beforeRepairState,"local-editor-v14");await (session as any).restoreDraftWorkspace(messages);
+  const repaired:any=await invoke("review_edit",{draft,previewRepair:{mode:"append",requestId:first.requestId,receiptHash:first.receiptHash,issues:[{frame:0,description:"Wrong graphic fill"}]}});
+  expect(repaired.value.completionPreflight.status).toBe("passed");expect(f.stages.claimPreviewRepair).toHaveBeenCalledTimes(1);
+  const expanded=[...f.prepared,...assembly.commands,...delta];expect(f.claim()?.commandsHash).toBe(await completionHash(expanded));
+  const afterProjection=await (session as any).restoreDraftWorkspace(messages);
+  const restored=await restoreCompletionStateFromMessages(afterProjection,f.request.baseHash,{reviewReferences:true,previewRepair:true,appendPreviewRepair:true,resolvePreparedEdit:edit=>f.stages.resolvePreparedEdit(edit,signal())});
+  session=f.build(restored,"local-editor-v14");await (session as any).restoreDraftWorkspace(messages);
+  await expect(session.tools.find(t=>t.name==="patch_edit_draft")!.execute({draft,changes:[{index:expanded.length,deleteCount:0,commands:[]}]},signal())).rejects.toThrow(/single successful/);
+  await expect(session.tools.find(t=>t.name==="propose_edit")!.execute({reviewed:true},signal())).rejects.toThrow(/reviewed and previewed/);
+  const second=await preview(f,invoke);
+  const final=await invoke("propose_edit",{reviewed:true,previewReport:{requestId:second.requestId,receiptHash:second.receiptHash,issues:[]}});
+  expect(final.kind).toBe("terminal");if(final.kind!=="terminal")throw Error("Expected native proposal");
+  expect(final.result.proposal!.commands.filter(command=>command.type==="addItem"&&command.item.id==="captions")).toHaveLength(1);
+  expect(f.claim()?.basisRef).toEqual(first.candidateRef);
+});

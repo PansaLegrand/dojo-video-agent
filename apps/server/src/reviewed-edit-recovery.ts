@@ -10,6 +10,8 @@ import {
   parseEditStagePlan,
   parsePreviewRepairClaim,
   restoreCompletionStateFromMessages,
+  restoreEditDraftMessages,
+  assertEditDraftRecoveryReceipt,
   usesAppendPreviewRepair,
   usesCompletionPreflight,
   usesDerivedCaptionPlan,
@@ -164,10 +166,13 @@ function latestPassingChecksFromMessages(messages: readonly unknown[]): {
 } {
   let latestReviewId: string | undefined;
   let passedChecks: unknown[] | undefined;
+  const mutationIds = new Set<string>();
   for (const entry of messages) {
     if (!plain(entry)) continue;
     if (entry.role === "assistant" && Array.isArray(entry.tool_calls)) {
       for (const call of entry.tool_calls) {
+        if (plain(call) && typeof call.id === "string" && plain(call.function) &&
+          ["create_edit_draft", "patch_edit_draft"].includes(String(call.function.name))) mutationIds.add(call.id);
         if (
           plain(call) &&
           typeof call.id === "string" &&
@@ -178,6 +183,10 @@ function latestPassingChecksFromMessages(messages: readonly unknown[]): {
           passedChecks = undefined;
         }
       }
+    }
+    if (entry.role === "tool" && typeof entry.tool_call_id === "string" && mutationIds.has(entry.tool_call_id) && typeof entry.content === "string") {
+      const value: unknown = JSON.parse(entry.content);
+      if (plain(value) && plain(value.draftWorkspace)) passedChecks = undefined;
     }
     if (
       entry.role !== "tool" ||
@@ -345,6 +354,21 @@ async function extractStagedCandidateLocal(
         409,
         "REVIEWED_EDIT_INVALID",
       );
+    if (run.request.authoring?.draftWorkspace === "owned-v1") {
+      const assembly = plan.stages.find(stage => stage.kind === "assemble");
+      const attempt = plan.attempts.filter(row => row.stageId === assembly?.id).at(-1);
+      const rawCheckpoint = attempt && staged.checkpoints[attempt.id];
+      if (!assembly || !attempt || !rawCheckpoint)
+        throw new HttpError("The latest owned draft checkpoint is unavailable.", 409, "REVIEWED_EDIT_UNAVAILABLE");
+      const checkpoint = parseLoopCheckpoint(rawCheckpoint);
+      if (checkpoint.snapshot.runId !== `${run.id}:${attempt.id}` ||
+        checkpoint.snapshot.snapshotHash !== `${plan.binding.baseHash}:${assembly.id}:${attempt.id}` ||
+        checkpoint.snapshot.modelIdentity !== plan.binding.modelIdentity ||
+        checkpoint.bindingHash !== (await completionHash({ version: 1, snapshot: checkpoint.snapshot })).slice(7))
+        throw new HttpError("The latest owned draft checkpoint binding changed.", 409, "REVIEWED_EDIT_INVALID");
+      // A stored final artifact is not permission to ignore later draft work.
+      await assertEditDraftRecoveryReceipt(checkpoint.messages, effectiveBaseHash, receipt.receiptHash);
+    }
     return {
       source: "stage-candidate",
       edit: structuredClone(raw.edit) as Record<string, unknown>,
@@ -416,7 +440,10 @@ async function extractStagedCandidateLocal(
         409,
         "REVIEWED_EDIT_INVALID",
       );
-    const scan = latestPassingChecksFromMessages(checkpoint.messages);
+    const messages = run.request.authoring?.draftWorkspace === "owned-v1"
+      ? await restoreEditDraftMessages(checkpoint.messages, effectiveBaseHash)
+      : checkpoint.messages;
+    const scan = latestPassingChecksFromMessages(messages);
     if (
       attempt === attempts.at(-1) &&
       (!scan.sawReview ||
@@ -466,7 +493,7 @@ async function extractStagedCandidateLocal(
       };
     };
     const restored = await restoreCompletionStateFromMessages(
-      checkpoint.messages,
+      messages,
       effectiveBaseHash,
       {
         resolvePreparedEdit,
@@ -579,7 +606,10 @@ async function extractDirectCheckpointCandidateLocal(
       409,
       "REVIEWED_EDIT_INVALID",
     );
-  const scan = latestPassingChecksFromMessages(saved.checkpoint.messages);
+  const messages = run.request.authoring?.draftWorkspace === "owned-v1"
+    ? await restoreEditDraftMessages(saved.checkpoint.messages, effectiveBaseHash)
+    : saved.checkpoint.messages;
+  const scan = latestPassingChecksFromMessages(messages);
   if (!scan.sawReview || !scan.passedChecks)
     throw new HttpError(
       "The latest review did not pass; no verified edit can be recovered.",
@@ -587,7 +617,7 @@ async function extractDirectCheckpointCandidateLocal(
       "REVIEWED_EDIT_UNAVAILABLE",
     );
   const restored = await restoreCompletionStateFromMessages(
-    saved.checkpoint.messages,
+    messages,
     effectiveBaseHash,
     {
       ...(usesReviewedEditReferences(profile)

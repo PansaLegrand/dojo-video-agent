@@ -46,6 +46,7 @@ import {
   localEditStageBinding,
 } from "./edit-stage-store";
 import { runOf, type ProjectStore } from "./store";
+import { assertFreshDraftInvocation } from "../../../packages/agent-kit/src/draft-invocation";
 
 export const LOCAL_STAGED_EDIT_POLICY = STAGED_EDIT_POLICY;
 export type EditingStageInvocation = Omit<
@@ -306,8 +307,25 @@ export async function runStagedEditing(input: {
           completion,
         }, { validateSourceRequirements, preserveAuthoredPaintOrder: ["local-editor-v12", "local-editor-v13", "local-editor-v14"].includes(run.agentProfile ?? ""), preciseSpeechDiagnostics: ["local-editor-v13", "local-editor-v14"].includes(run.agentProfile ?? "") }),
     },
-    invoke: (options) => {
+    invoke: async (options) => {
       const { checkpointRef, ...other } = options;
+      if (input.request.authoring?.draftWorkspace === "owned-v1" && checkpointRef) {
+        const saved = (await input.store.read(input.projectId)).editStagePlans?.[input.runId];
+        if (!saved) throw Error("The owned draft stage plan is unavailable.");
+        const position = saved.plan.attempts.findIndex(attempt => attempt.id === checkpointRef.attemptId && attempt.stageId === checkpointRef.stageId);
+        if (position < 0) throw Error("The owned draft attempt is not in its stage plan.");
+        for (const attempt of saved.plan.attempts.slice(0, position).filter(attempt => attempt.stageId === checkpointRef.stageId)) {
+          const raw = saved.checkpoints[attempt.id];
+          if (!raw) throw Error("A prior owned draft checkpoint is unavailable; its preview allowance cannot be reset.");
+          const prior = parseLoopCheckpoint(raw);
+          if (prior.snapshot.runId !== `${input.runId}:${attempt.id}` ||
+            prior.snapshot.snapshotHash !== `${binding.baseHash}:${attempt.stageId}:${attempt.id}` ||
+            prior.snapshot.modelIdentity !== input.modelIdentity ||
+            prior.bindingHash !== (await completionHash({ version: 1, snapshot: prior.snapshot })).slice(7))
+            throw Error("A prior owned draft checkpoint binding changed.");
+          await assertFreshDraftInvocation(prior.messages, input.request.baseHash);
+        }
+      }
       other.eventOffset += preludes.length * 1000;
       if (!checkpointRef && !previous) {
         other.maxSteps = Math.min(
