@@ -408,3 +408,16 @@ The final frozen matrix attempted 12 chains and qualified none. Two subsequent
 local/browser gates are complete, while the actual-model acceptance remains open.
 Final campaign accounting is 412 requests / US$47.239829 used or reserved; see the
 [retained results](workflow-reliability-2026-11-24.md#final-source-and-qualification-checkpoint--november-24).
+
+
+## R37 owned draft workspace
+
+New candidate requests may freeze `draftWorkspace: owned-v1`. Assembly with owned
+preview and review-artifact ports exposes create/patch/inspect tools and draft-ref
+review. Patches invalidate stale review eligibility, checkpoint replay reconstructs
+the draft, previews lock its prefix, and the original one-repair/second-preview
+contract and guarded Apply remain authoritative. Stable 0.2.10 and direct simple
+edits are unchanged. The controlled campaign passed 4/4 task/host chains at 57
+requests / US$3.160864, including one separately recorded saved-output grader
+correction. See [the qualification recipe](../evals/draft-workspace/README.md).
+This is mechanism acceptance, not general creative-quality promotion.
