@@ -1,3 +1,4 @@
+import {auditSettledChartReading} from './settled-reading';
 import {compileDisplayList,evaluateScene,layoutScene,transformLayoutRect,parseColor} from '@dojo-video-engine/core';
 import {compileVideoProjectDocument} from '../../packages/core/src/lib/video-project/compilation';
 import {bundledEditorFontMetadata} from '../../packages/core/src/lib/editor/fonts';
@@ -107,4 +108,16 @@ export function gradeChartTurn(input:{brief:ChartBrief;turn:number;before:any;af
  }
  const previews=input.previews??[];if(input.previews){add('owned-final-preview',previews.length>0,'At least one owned candidate preview in the authoring turn');add('preview-pixels-before-finish',(input.trace??[]).some(t=>(t.calls??[]).some((c:any)=>c.name==='propose_edit')&&previews.at(-1)?.receipt.frames.some((f:any)=>t.imageHashes?.includes(f.sha256))),'Actual last owned preview image bytes present before model finalization; unrelated skill images do not qualify');}
  return{version:'natural-chart-v1',passed:checks.every(c=>c.passed),checks,observation,coverage:'Observed native display geometry and temporal sampling; final visual readability and actual encoded output are separate checks.'};
+}
+
+/** v1 remains reproducible. v2 recognizes the English unit inflection and adds a complete-presentation
+ * reading hold. All original geometry, timing, preservation and preview checks stay. */
+export function gradeChartTurnV2(input: Parameters<typeof gradeChartTurn>[0]) {
+ const original=gradeChartTurn(input);
+ const visibleText=chartDisplay(input.after,input.brief.frames-1).filter(g=>usable(g)&&g.content?.kind==='text').map(g=>({id:g.nodeId,text:g.content.value}));
+ const text=visibleText.map(v=>v.text).join('\n');
+ const valuesCarryUnits=original.observation.passed&&original.observation.valueIds!.every((ids:string[])=>ids.some(id=>/[kK]$/.test(visibleText.find(t=>t.id===id)?.text.trim()??'')));
+ const checks=original.checks.map(check=>check.id==='title-and-units'?{...check,passed:text.toLowerCase().includes(input.brief.title.toLowerCase())&&(/\bthousands?\b|\(k\)|000s/i.test(text)||valuesCarryUnits)}:check);
+ checks.push(auditSettledChartReading(input.after));
+ return {...original,version:'natural-chart-v2',checks,passed:checks.every(check=>check.passed)};
 }

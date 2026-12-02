@@ -579,3 +579,28 @@ it("checks an in-place title revision while preserving the complete surrounding 
   lostCopy.items[1].node.text = "A different studio";
   expect(grade(lostCopy).automatedStatus).toBe("failed");
 });
+
+it('resumes a copied applied evaluation project with exact history and performs only the follow-up', async()=>workspace(async directory=>{
+ const {cp}=await import('node:fs/promises');
+ const {ProjectStore}=await import('../apps/server/src/store');
+ let target='Original saved title',calls=0;
+ const model:LanguageModel={identity:'scripted-restart',async complete(messages){calls++;const reviewed=messages.some(m=>m.role==='tool'&&String(m.content).includes('"status":"passed"'));return{text:'',calls:[{id:randomUUID(),name:reviewed?'propose_edit':'review_edit',arguments:JSON.stringify(reviewed?{reviewed:true}:{requirements:[{id:'heading',kind:'property',target:{kind:'node',itemId:'existing-intro',nodeId:'existing-heading'},path:['text'],equals:target}],edit:{outcome:'proposal',summary:target,commands:[{type:'set',target:{kind:'node',itemId:'existing-intro',nodeId:'existing-heading'},path:['text'],value:target}]}})}],usage:{inputTokens:0,outputTokens:0}}}};
+ const source=path.join(directory,'original'),copy=path.join(directory,'copy');
+ const options={model,skillsDirectory:path.resolve('skills'),browser:{tools:()=>[],model:(_p:string,_r:string,m:LanguageModel)=>m,cancel:async()=>{},previewEvidence:async()=>{throw Error('No preview used in text-only restart test')}},useCurrentLocalCatalog:true,candidateAuthoring:true,signal:AbortSignal.timeout(15000)};
+ const initial=await createOpenSourceCreativeSession({...options,scenario:creativeScenarios[0],directory:source});
+ const first=await initial.run('Use Original saved title.',1);await initial.close();expect(calls).toBe(2);
+ const originalBytes=await readFile(path.join(source,'projects',initial.projectId+'.json'),'utf8');
+ const stored=JSON.parse(originalBytes);await cp(source,copy,{recursive:true,errorOnExist:true,force:false});
+ const resume={projectId:initial.projectId,revision:stored.revision,documentHash:stored.documentHash,completedTurn:1,runId:stored.runs[0].id,initialHistory:first.history};
+ const scenario={id:'restart',document:first.document};
+ for(const broken of [{...resume,documentHash:'sha256:'+'0'.repeat(64)},{...resume,revision:999},{...resume,runId:'different'},{...resume,initialHistory:[]}])await expect(createOpenSourceCreativeSession({...options,scenario,directory:copy,resume:broken})).rejects.toThrow(/Resume/);
+ expect(calls).toBe(2);
+ const restarted=await createOpenSourceCreativeSession({...options,scenario,directory:copy,resume});
+ await expect(restarted.run('Regenerate creation',1)).rejects.toThrow(/regenerate/);expect(calls).toBe(2);
+ await restarted.manualEdit([{type:'set',target:{kind:'node',itemId:'existing-intro',nodeId:'existing-heading'},path:['style','color'],value:'#86DAD6'}]);
+ target='Follow-up only';const second=await restarted.run('Use Follow-up only, preserving my manual mint style.',2);await restarted.close();
+ expect(calls).toBe(4);expect(second.history.slice(0,2)).toEqual(first.history);expect(second.history).toHaveLength(4);
+ expect(second.document.items[0].node.children?.[0].style?.color).toBe('#86DAD6');
+ const after=await new ProjectStore(copy).read(initial.projectId);expect(after.runs).toHaveLength(2);expect(after.runs[0]).toEqual(stored.runs[0]);expect(after.runs[1].operationId).toBe('creative-turn-2');expect(after.past.length).toBeGreaterThan(stored.past.length);
+ expect(await readFile(path.join(source,'projects',initial.projectId+'.json'),'utf8')).toBe(originalBytes);
+}),20000);

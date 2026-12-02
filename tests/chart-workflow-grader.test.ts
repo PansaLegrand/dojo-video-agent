@@ -1,7 +1,7 @@
 import {it,expect} from 'vitest';
 import {createVideoProjectDocument,parseVideoProjectDocument} from '../packages/core/src/lib/video-project/document';
 import {chartBrief,chartFixture} from '../evals/chart-workflow/fixtures';
-import {observeChart,gradeChartTurn,allChartNodes} from '../evals/chart-workflow/grade';
+import {observeChart,gradeChartTurn,gradeChartTurnV2,allChartNodes} from '../evals/chart-workflow/grade';
 export function independentChart(values:number[]=chartBrief.values as unknown as number[],settle=24){
  const d=createVideoProjectDocument({width:960,height:540,fps:30,durationInFrames:240,backgroundColor:'#101820'});const top=120,base=380,scale=260/Math.max(40,...values);const children:any[]=[];
  const text=(id:string,text:string,left:number,y:number,width=80)=>({id,type:'text',text,style:{position:'absolute',left,top:y,width,height:28,fontSize:20,lineHeight:1.1,color:'#ffffff'}});
@@ -91,4 +91,31 @@ it('accepts the whole owned contact-sheet JPEG hash and rejects an old preview o
  const trace=[{calls:[{name:'propose_edit'}],imageParts:1,imageHashes:[sheetHash]}];
  expect(gradeChartTurn({brief:chartBrief,turn:1,before:f.document,after:d,previews,trace}).passed).toBe(true);
  trace[0].imageHashes=[oldHash,'c'.repeat(64)];expect(gradeChartTurn({brief:chartBrief,turn:1,before:f.document,after:d,previews,trace}).passed).toBe(false);
+});
+
+it('v2 accepts whole-word singular/plural thousand, keeping every other v1 criterion exact',()=>{
+ const fixture=chartFixture(2);
+ for(const unit of ['thousand signups','Signups (thousands)','THOUSAND SIGNUPS','(k)','000s']){
+  const document=independentChart();allChartNodes(document).find(r=>r.node.id==='units').node.text=unit;
+  const input={brief:chartBrief,turn:1,before:fixture.document,after:document};
+  const v1=gradeChartTurn(input),v2=gradeChartTurnV2(input);
+  expect(v2.passed,unit).toBe(true);expect(v2.version).toBe('natural-chart-v2');expect(v1.version).toBe('natural-chart-v1');
+  expect(v2.checks.filter(c=>!['title-and-units','complete-chart-settled-reading-hold'].includes(c.id))).toEqual(v1.checks.filter(c=>c.id!=='title-and-units'));
+  expect(v2.observation).toEqual(v1.observation);
+  if(unit.toLowerCase()==='thousand signups')expect(v1.passed).toBe(false);
+ }
+ for(const unit of ['', 'signups', 'millions', 'hundreds', 'thousandths', 'thousandsome', 'antithousand']){
+  const document=independentChart();allChartNodes(document).find(r=>r.node.id==='units').node.text=unit;
+  const grade=gradeChartTurnV2({brief:chartBrief,turn:1,before:fixture.document,after:document});
+  expect(grade.checks.find(c=>c.id==='title-and-units')?.passed,unit).toBe(false);
+ }
+});
+
+it('v2 singular units still require the original visible-text predicate',()=>{
+ for(const flaw of ['hidden','outside','clipped','transparent']){
+  const document=independentChart(),unit=allChartNodes(document).find(r=>r.node.id==='units').node;unit.text='thousand signups';
+  if(flaw==='hidden')unit.style.opacity=0;if(flaw==='outside')unit.style.left=1000;if(flaw==='transparent')unit.style.color='rgba(255,255,255,0)';
+  if(flaw==='clipped'){document.items[0].node.style!.overflow='hidden';document.items[0].node.style!.width=1;}
+  expect(gradeChartTurnV2({brief:chartBrief,turn:1,before:chartFixture(2).document,after:document}).checks.find(c=>c.id==='title-and-units')?.passed,flaw).toBe(false);
+ }
 });

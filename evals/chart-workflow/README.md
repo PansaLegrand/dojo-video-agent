@@ -121,3 +121,51 @@ bounded paint-regression check, not a universal contrast/accessibility guarantee
 The ordinary live prompts and existing independent visual criterion are unchanged.
 The scripted two-turn suite now exercises default highlight selection instead of
 supplying an explicit color, so it covers this default-path defect as well.
+
+### Versioned saved-output correction and continuation
+
+`gradeChartTurn` retains `natural-chart-v1` exactly. Explicit `--grader-v2`
+selects `natural-chart-v2`: whole-word `thousand` / `thousands` are equivalent,
+and the complete chart presentation must remain settled over the final two
+seconds. All original geometry, preservation, preview and export criteria remain.
+The independent visual reviewer prompt is unchanged. Original v1 reports are
+never overwritten or relabelled.
+
+Read-only validation can run on the five final-candidate saved turns with:
+
+```sh
+npx tsx evals/chart-workflow/regrade.mts --output test-results/chart-workflow-r38-2026-11-30/live --trial contrast-v1-chart-open-source-2 --turn 1 --check-only
+```
+
+After the final evaluator is committed and the checkout is clean, omit
+`--check-only` to append an immutable `regrades/natural-chart-v2-turn-1.json`.
+This performs no provider calls. It replays v1, validates original request/response
+records, owned preview receipts/JPEGs, document/scene/export hashes, and fully
+decodes the saved MP4. It records the exact grader/source revision and original
+artifact hashes. Existing independent visual approvals are reused with their
+original image/output hashes; a missing visual review stays pending.
+
+Only the singular-unit creation false rejection may resume via the new flag:
+
+```sh
+npx tsx evals/chart-workflow/run.mts --live --grader-v2 --cohort units-v2 --host open-source --variant 2 --resume-trial contrast-v1-chart-open-source-2 --stop-on-failure
+npx tsx evals/chart-workflow/run.mts --live --grader-v2 --cohort units-v2 --host commercial-web --variant 2 --stop-on-failure
+```
+
+These commands require existing paid authorization and the same campaign ledger;
+no fresh budget is created. The first command verifies unchanged product/runtime
+bytes, copies the original trial and full local store into a new directory,
+checks its project/run/revision/hash/Apply/history identities, and reviews the
+original rendered creation before the planned manual edit and natural follow-up.
+It never regenerates or repairs the original creation. Continuation previews use
+a new directory, and the original files plus copied prior run/stage/history are
+checked afterward. A prior continuation attempt or unknown outcome blocks another
+attempt. The two genuine earlier runtime/visual failures remain failures.
+
+`npx tsx evals/chart-workflow/verify-continuation.mts` is a separate zero-provider
+restart/export regression on a copy of the saved creation. Its scripted model
+calls are not actual-model acceptance. `tests/creative-runner.test.ts` also checks
+restart rejection for mismatched project state/history and prevents replaying a
+completed turn. The two originally qualified variant-1 chains should be regraded,
+not regenerated. A combined closeout must explicitly identify all four selected
+chains across their original and continuation cohorts.

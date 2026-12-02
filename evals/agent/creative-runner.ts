@@ -15,6 +15,7 @@ import {
 import { loadLocalSkills, localSkillCatalog } from "../../apps/server/src/skill-loader";
 import {
   canonicalSerialize,
+  hashVideoProjectDocument,
   type VideoProjectDocument,
 } from "../../packages/core/src/lib/video-project/document";
 import { compileVideoProjectDocument } from "../../packages/core/src/lib/video-project/compilation";
@@ -373,6 +374,11 @@ export async function createOpenSourceCreativeSession(options: {
   useCurrentLocalCatalog?: boolean;
   candidateAuthoring?: boolean;
   settleTimeoutMs?: number;
+  /** Evaluation-only restart on a separately copied, completed project. */
+  resume?: {
+    projectId: string; revision: number; documentHash: string;
+    completedTurn: number; runId: string; initialHistory: CreativeHistory;
+  };
   browser?: NonNullable<ConstructorParameters<typeof AgentService>[7]>["browser"];
   browserFactory?: (store: ProjectStore) => NonNullable<ConstructorParameters<typeof AgentService>[7]>["browser"];
   signal: AbortSignal;
@@ -381,14 +387,34 @@ export async function createOpenSourceCreativeSession(options: {
   await store.init();
   const catalog = options.useCurrentLocalCatalog ? await localSkillCatalog(path.dirname(options.skillsDirectory)) : undefined;
   const skills = catalog?.skills ?? await loadLocalSkills(options.skillsDirectory);
-  const project = await store.create(
-    `Creative evaluation: ${options.scenario.id}`,
-  );
-  await store.transaction(project.id, (state) =>
-    commitDocument(state, options.scenario.document, false),
-  );
+  let project: Awaited<ReturnType<ProjectStore["read"]>>;
+  if (options.resume) {
+    const resume=options.resume;
+    assert.deepEqual((await store.list()).map(p=>p.id),[resume.projectId],"Resume requires exactly the original project.");
+    project=await store.read(resume.projectId);
+    assert.equal(project.revision,resume.revision,"Resume revision changed.");
+    assert.equal(project.documentHash,resume.documentHash,"Resume document hash changed.");
+    assert.equal(await hashVideoProjectDocument(project.document),resume.documentHash,"Resume document bytes changed.");
+    assert.equal(canonicalSerialize(project.document),canonicalSerialize(options.scenario.document),"Resume document differs from the saved result.");
+    const last=project.runs.at(-1);
+    assert(last&&last.id===resume.runId&&last.operationId===`creative-turn-${resume.completedTurn}`&&last.status==='applied',"Resume requires the original last applied turn.");
+    assert(project.runs.every(run=>run.status==='applied'),"Resume cannot reopen unresolved work.");
+    assert.equal(last.appliedReceipt?.operationId,`creative-apply-${resume.completedTurn}`,"Resume Apply operation changed.");
+    assert.equal(last.appliedReceipt?.revision,resume.revision,"Resume must match the completed Apply receipt.");
+    assert.equal(last.appliedReceipt?.documentHash,resume.documentHash,"Resume Apply hash changed.");
+    assert.equal(canonicalSerialize(last.appliedAfter),canonicalSerialize(project.document),"Resume applied output changed.");
+    assert.equal(canonicalSerialize(project.versions[String(resume.revision)]),canonicalSerialize(project.document),"Resume version differs from applied output.");
+    assert.equal(canonicalSerialize(last.appliedBefore),canonicalSerialize(project.versions[String(last.baseRevision)]),"Resume original snapshot changed.");
+    assert.deepEqual(project.messages.map(({role,text})=>({role,text})),resume.initialHistory,"Resume conversation history changed.");
+    assert.equal(resume.initialHistory.length,resume.completedTurn*2,"Resume history does not cover completed turns.");
+    assert.equal(resume.initialHistory.at(-2)?.text,last.instruction,"Resume instruction differs from the saved run.");
+    assert.equal(resume.initialHistory.at(-1)?.text,last.proposal?.summary,"Resume assistant summary differs from the saved proposal.");
+  } else {
+    project=await store.create(`Creative evaluation: ${options.scenario.id}`);
+    await store.transaction(project.id,state=>commitDocument(state,options.scenario.document,false));
+  }
   let activeRun: string | undefined;
-  const history: CreativeHistory = [];
+  const history: CreativeHistory = structuredClone(options.resume?.initialHistory??[]);
   let callCount = 0;
   const counted: LanguageModel = {
     identity: options.model.identity,
@@ -420,6 +446,7 @@ export async function createOpenSourceCreativeSession(options: {
       return store.commit(project.id,{operationId:`manual-${before.revision}`,baseRevision:before.revision,baseHash:before.documentHash,commands});
     },
     async run(instruction: string, turn: number): Promise<CreativeTurnResult> {
+      assert(!options.resume || turn > options.resume.completedTurn,"Resume cannot regenerate a completed turn.");
       const before = await store.read(project.id);
       const input = {
         operationId: `creative-turn-${turn}`,
