@@ -79,3 +79,19 @@ adapter uses owned fixture persistence/consent and is not a production auth,
 billing, publication or deployment test. Final visual reviews sample frames;
 full decode and deterministic temporal checks are separate from continuous human
 motion/audio preference. No general agent-default promotion follows automatically.
+
+
+## Chart-visual preview policy
+
+The initial paid cohort is retained: creation passed, but its follow-up used a
+direct reviewed edit and finalized without an owned preview. Its data, manual
+label/color, geometry and timing checks passed; the missing preview remains a
+real qualification failure, not a grader error or regrade candidate.
+
+Subsequent cohorts freeze `chartPreview: owned-v1` and require the
+`native-chart-preview-policy-v1` SDK capability before dispatch. The web adapter
+sets this field only for `workflow-v3`; the local fixture asserts the actual
+saved request selects it. The policy applies to chart marks, geometry and reveal
+changes while simple text-only direct edits retain their existing behavior.
+Source changes use a new cohort in the same approved US$20 / 160-request ledger;
+no old result, reservation, request count or failed report is replaced.
