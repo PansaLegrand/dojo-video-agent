@@ -126,6 +126,26 @@ npm run dev -- --no-open    # Start without opening the browser
 
 The launcher supports PowerShell, macOS, and Linux. Keep the same local address: browser media belongs to its origin. An occupied port produces guidance rather than silently switching addresses. To run a production build locally, use `npm run build` then `npm start`.
 
+### Windows setup and support
+
+**Windows, including Windows 11, is supported for the local editor workflow.** The maintainer has manually verified installation, footage import, timeline editing, preview, and MP4 export on a Windows PC.
+
+Install Git and **Node.js 22**, then run these commands in PowerShell:
+
+```powershell
+git clone https://github.com/PansaLegrand/dojo-video-agent.git
+cd dojo-video-agent
+npm.cmd run launch
+```
+
+Open **http://127.0.0.1:4310** in a current version of Chrome or Edge. Using `npm.cmd` avoids PowerShell's `npm.ps1` execution-policy error without changing your execution policy. No WSL or Docker is required.
+
+Create a project, import your footage, edit it on the timeline, preview, and export MP4. Manual editing and export need no API keys or FFmpeg. For AI chat edits or speech recognition, configure the relevant provider in **Provider settings**. Use `npm.cmd run dev` to start again, or `npm.cmd run doctor` to check local prerequisites.
+
+Windows startup and agent regression checks also run in CI; the full automated browser/media/export suite currently runs on Linux. The Windows end-to-end confirmation above is a manual test. See [verification](#verification) for test scope.
+
+If you run into trouble, leave a message on [the Windows support issue](https://github.com/PansaLegrand/dojo-video-agent/issues/16) or [open an issue](https://github.com/PansaLegrand/dojo-video-agent/issues/new). Include your Windows and browser versions, the steps you tried, and any error message so we can help.
+
 ## Open the showcase projects
 
 With the local editor running, use another terminal at the repository root:
