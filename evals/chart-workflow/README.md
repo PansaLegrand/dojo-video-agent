@@ -95,3 +95,29 @@ saved request selects it. The policy applies to chart marks, geometry and reveal
 changes while simple text-only direct edits retain their existing behavior.
 Source changes use a new cohort in the same approved US$20 / 160-request ledger;
 no old result, reservation, request count or failed report is replaced.
+
+## Highlight paint collision regression
+
+A later paid follow-up preserved data, manual edits and timing and completed its
+owned preview, but independent visual review correctly rejected the line blending
+into the newly highlighted bar. That original output remains a genuine failure;
+there is no saved-output regrade for it.
+
+The default-highlight source correction is checked with:
+
+```sh
+node --import tsx evals/chart-workflow/verify-highlight-contrast.mts
+```
+
+This no-provider regression constructs both the observed cream/teal/orange palette
+and the default dark palette. It renders an explicit reproduction of the old
+same-paint collision and a candidate prepared by the current default helper.
+Both are exported and fully decoded/played. Pixel samples are inside W3, on both
+line segments away from the marker, compared with adjacent bar-interior pixels;
+a separate check compares the bar with its background. Merely counting orange
+pixels cannot pass. The old collision must remain a failing image. This is a
+bounded paint-regression check, not a universal contrast/accessibility guarantee.
+
+The ordinary live prompts and existing independent visual criterion are unchanged.
+The scripted two-turn suite now exercises default highlight selection instead of
+supplying an explicit color, so it covers this default-path defect as well.

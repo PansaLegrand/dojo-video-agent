@@ -22,7 +22,7 @@ export function syntheticChartModel(f:ReturnType<typeof chartFixture>,turn:1|2):
   ]:[
    ['inspect_chart',{itemId}],
    ['plan_edit_stages',{requirements,captionPairs:[]}],
-   ['prepare_chart_update',{itemId,highlightKey:'w3',highlightColor:'#facc15',barRevealFrames:60}],
+   ['prepare_chart_update',{itemId,highlightKey:'w3',barRevealFrames:60}],
    ['create_edit_draft',{summary:'Highlight W3 and retime the bar reveal while preserving manual edits',commands:prepared}],
    ['inspect_chart',{itemId,draft}],
    ['review_edit',{draft,requirements}],
