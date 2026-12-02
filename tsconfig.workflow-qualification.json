@@ -1,6 +1,17 @@
 {
   "extends": "./tsconfig.json",
-  "compilerOptions": { "noEmit": true, "allowImportingTsExtensions": true },
-  "include": ["evals/workflow-reliability/**/*.mts", "evals/draft-workspace/**/*.mts"],
-  "exclude": ["node_modules", ".next", "test-results"]
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "evals/workflow-reliability/**/*.mts",
+    "evals/draft-workspace/**/*.mts",
+    "evals/chart-workflow/**/*.mts"
+  ],
+  "exclude": [
+    "node_modules",
+    ".next",
+    "test-results"
+  ]
 }
