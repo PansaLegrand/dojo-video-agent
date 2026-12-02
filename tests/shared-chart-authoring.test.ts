@@ -372,12 +372,13 @@ it("compares actual numeric highlight colors and rejects invisible or equivalent
         highlightKey: "w3",
         highlightColor,
       }),
-    ).rejects.toThrow(/equals|visible/);
+    ).rejects.toThrow(/indistinct|opaque numeric/);
   const prepared = await prepareNativeChartUpdate(await request(base), {
     itemId: "signups",
     highlightKey: "w3",
   });
-  expect((prepared.commands[0] as any).value).toBe("#00ff00");
+  expect((prepared.commands[0] as any).value).not.toBe("#00ff00");
+  expect((prepared.commands[0] as any).value).not.toBe("#ff0000");
 });
 it("highlights a zero value through its marker and refuses to silently reinterpret a named current bar color", async () => {
   const r = await request();
@@ -400,7 +401,9 @@ it("highlights a zero value through its marker and refuses to silently reinterpr
     itemId: "signups",
     highlightKey: "zero",
   });
-  expect((update.commands[1] as any).value).not.toBe(oldMarker.style.fill);
+  expect(update.commands).toHaveLength(1);
+  expect((update.commands[0] as any).target.nodeId).toBe("signups-marker-zero");
+  expect((update.commands[0] as any).value).not.toBe(oldMarker.style.fill);
   const named = executeVideoProjectCommands(zero, [
     {
       type: "set",
@@ -659,4 +662,122 @@ it("keeps phase and saved-policy gates and prepares against the checked draft fo
     height: 360,
     durationInFrames: 90,
   });
+});
+
+it("keeps the connecting line and plot background distinguishable in light and dark highlight palettes", async () => {
+  const { parseColorValue } = await import("@dojo-video-engine/schema/values");
+  const luminance = (value: string) => {
+    const c = parseColorValue(value);
+    if (!c || c.kind !== "rgba") throw Error("Expected numeric color");
+    const channel = (n: number) => {
+      const s = n / 255;
+      return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    };
+    return (
+      0.2126 * channel(c.red) +
+      0.7152 * channel(c.green) +
+      0.0722 * channel(c.blue)
+    );
+  };
+  const contrast = (a: string, b: string) => {
+    const x = luminance(a),
+      y = luminance(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  };
+  for (const palette of [
+    {
+      background: "#f4efe5",
+      text: "#173f32",
+      bars: "#297565",
+      line: "#d86b45",
+      axis: "#879b8d",
+    },
+    {
+      background: "#101820",
+      text: "#f1f5f9",
+      bars: "#f4a58a",
+      line: "#7de0d3",
+      axis: "#94a3b8",
+    },
+  ]) {
+    const r = await request(),
+      before = await compile(
+        r,
+        (await prepareNativeChart(r, { ...input, palette })).commands,
+      );
+    const prepared = await prepareNativeChartUpdate(await request(before), {
+      itemId: "signups",
+      highlightKey: "w3",
+    });
+    expect(prepared.commands).toHaveLength(1);
+    expect((prepared.commands[0] as any).target.nodeId).toBe("signups-bar-w3");
+    const chosen = (prepared.commands[0] as any).value;
+    expect(contrast(chosen, palette.line)).toBeGreaterThanOrEqual(2);
+    expect(contrast(chosen, palette.background)).toBeGreaterThanOrEqual(2);
+    expect(chosen).not.toBe(palette.bars);
+    expect(chosen).not.toBe(palette.line);
+    expect(chosen).not.toBe(palette.background);
+    const after = executeVideoProjectCommands(
+      before,
+      prepared.commands,
+    ).document;
+    const original = structuredClone(before),
+      actual = structuredClone(after);
+    all(original.items[0].node).find(
+      (n) => n.id === "signups-bar-w3",
+    ).style.fill = chosen;
+    expect(actual).toEqual(original);
+  }
+});
+it("rejects explicit highlights that blend into the line/background or use unsupported transparency", async () => {
+  const r = await request(),
+    palette = { background: "#f4efe5", bars: "#297565", line: "#d86b45" };
+  const base = await compile(
+      r,
+      (await prepareNativeChart(r, { ...input, palette })).commands,
+    ),
+    current = await request(base);
+  for (const highlightColor of [
+    "#d86b45",
+    "rgb(216 107 69)",
+    "#d96c46",
+    "#f4efe5",
+    "#f3eee4",
+    "#2a7666",
+    "rgba(200,0,0,0.5)",
+    "transparent",
+    "orange",
+  ])
+    await expect(
+      prepareNativeChartUpdate(current, {
+        itemId: "signups",
+        highlightKey: "w3",
+        highlightColor,
+      }),
+    ).rejects.toThrow(/indistinct|opaque numeric/);
+  for (const [nodeId, path, value] of [
+    ["signups-line", ["style", "stroke"], "orange"],
+    ["signups", ["style", "backgroundColor"], "rgba(250,240,230,.5)"],
+  ] as const) {
+    const altered = executeVideoProjectCommands(base, [
+      {
+        type: "set",
+        target: { kind: "node", itemId: "signups", nodeId },
+        path: [...path],
+        value,
+      },
+    ]).document;
+    await expect(
+      prepareNativeChartUpdate(await request(altered), {
+        itemId: "signups",
+        highlightKey: "w3",
+      }),
+    ).rejects.toThrow(/opaque numeric/);
+    await expect(
+      prepareNativeChartUpdate(await request(altered), {
+        itemId: "signups",
+        barRevealFrames: 60,
+      }),
+    ).resolves.toHaveProperty("commands");
+  }
 });

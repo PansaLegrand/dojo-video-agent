@@ -230,16 +230,107 @@ function rgba(value: unknown) {
   const parsed = typeof value === "string" ? parseColorValue(value) : null;
   return parsed?.kind === "rgba" ? parsed : undefined;
 }
-function sameColor(a: unknown, b: unknown) {
-  const x = rgba(a),
-    y = rgba(b);
+/** Internal paint-separation heuristic for an ordinary chart, not a WCAG or
+ * universal visibility certificate. Opacity, effects and motion still need the
+ * owned rendered preview. */
+const highlightPolicy = {
+  minLineContrast: 2,
+  minBackgroundContrast: 2,
+  minMarkDistance: 64,
+} as const;
+type OpaqueRgb = { red: number; green: number; blue: number; alpha: number };
+function opaquePaint(value: unknown, role: string): OpaqueRgb {
+  const parsed = rgba(value);
+  if (!parsed || parsed.alpha !== 1)
+    throw Error(
+      `Chart highlight needs an opaque numeric ${role} color. Normalize named/translucent paints with explicit native hex/rgb/hsl edits first; timing-only updates remain available.`,
+    );
+  return parsed;
+}
+function luminance(color: OpaqueRgb) {
+  const channel = (value: number) => {
+    const s = value / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
   return (
-    !!x &&
-    !!y &&
-    Math.round(x.red) === Math.round(y.red) &&
-    Math.round(x.green) === Math.round(y.green) &&
-    Math.round(x.blue) === Math.round(y.blue) &&
-    Math.round(x.alpha * 255) === Math.round(y.alpha * 255)
+    0.2126 * channel(color.red) +
+    0.7152 * channel(color.green) +
+    0.0722 * channel(color.blue)
+  );
+}
+function contrast(a: OpaqueRgb, b: OpaqueRgb) {
+  const x = luminance(a),
+    y = luminance(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+function distance(a: OpaqueRgb, b: OpaqueRgb) {
+  return Math.hypot(
+    Math.round(a.red) - Math.round(b.red),
+    Math.round(a.green) - Math.round(b.green),
+    Math.round(a.blue) - Math.round(b.blue),
+  );
+}
+function tint(color: OpaqueRgb, amount: number, toward: 0 | 255) {
+  return (
+    "#" +
+    [color.red, color.green, color.blue]
+      .map((channel) =>
+        Math.round(channel + (toward - channel) * amount)
+          .toString(16)
+          .padStart(2, "0"),
+      )
+      .join("")
+  );
+}
+function chooseHighlight(input: {
+  requested?: string;
+  current: unknown;
+  bar: unknown;
+  line: unknown;
+  background: unknown;
+  brand: unknown[];
+}) {
+  // Validate all paints even for a zero-valued bar: unrecognized composition is
+  // not a reason to guess a highlight and silently hide another mark.
+  opaquePaint(input.bar, "current bar");
+  const current = opaquePaint(input.current, "current mark"),
+    line = opaquePaint(input.line, "connecting line"),
+    background = opaquePaint(input.background, "chart background");
+  const acceptable = (color: OpaqueRgb) =>
+    distance(color, current) >= highlightPolicy.minMarkDistance &&
+    contrast(color, line) >= highlightPolicy.minLineContrast &&
+    contrast(color, background) >= highlightPolicy.minBackgroundContrast;
+  if (input.requested !== undefined) {
+    const color = opaquePaint(input.requested, "highlight");
+    if (!acceptable(color))
+      throw Error(
+        "The requested highlight would be indistinct or obscure the connecting line/background. Choose an opaque numeric accent with paint contrast >=2 against both line and background and RGB distance >=64 from the current mark, or omit highlightColor for a checked default.",
+      );
+    return input.requested;
+  }
+  // Prefer approved palette colors, then same-hue shades/tints. A bounded set
+  // of fallback accents covers palettes where neither black nor white works.
+  const candidates = [
+    ...input.brand,
+    ...[0.2, 0.35, 0.55, 0.75].map((amount) => tint(current, amount, 0)),
+    ...[0.2, 0.35, 0.55, 0.75].map((amount) => tint(current, amount, 255)),
+    "#1d4ed8",
+    "#7c3aed",
+    "#b91c1c",
+    "#14532d",
+    "#facc15",
+    "#f8fafc",
+    "#101820",
+    "#ffffff",
+    "#000000",
+  ];
+  for (const value of candidates) {
+    const color = rgba(value);
+    if (typeof value === "string" && color?.alpha === 1 && acceptable(color))
+      return value;
+  }
+  throw Error(
+    "No safe single-fill highlight exists in the checked palette. Use an explicit reviewed native styling change; the line, background and existing mark must remain distinguishable.",
   );
 }
 function reveal(node: ChartNode, property: string, start: number, end: number) {
@@ -637,6 +728,17 @@ export async function prepareNativeChartUpdate(
     document = await currentDocument(request, edit),
     chart = recognized(document, p.itemId),
     commands: VideoProjectCommand[] = [];
+  let highlight:
+    | undefined
+    | {
+        key: string;
+        target: "bar" | "marker";
+        color: string;
+        lineContrast: number;
+        backgroundContrast: number;
+        policy: typeof highlightPolicy;
+        coverage: string;
+      };
   const set = (nodeId: string, path: string[], value: any) =>
     commands.push({
       type: "set",
@@ -659,45 +761,54 @@ export async function prepareNativeChartUpdate(
       throw Error(
         "The selected chart mark has an animated fill. Use an explicit native edit to preserve or revise that manual animation.",
       );
+    const line = chart.map.get(chart.roles.line)!;
+    if (
+      line.animations.some((animation) => animation.property === "stroke") ||
+      chart.root.animations.some((animation) =>
+        ["background", "backgroundColor"].includes(animation.property),
+      )
+    )
+      throw Error(
+        "An animated line/background paint needs an explicit native styling edit and preview; no highlight colors were guessed.",
+      );
     const brand = document.creativeContext.brandKit?.colors;
-    const candidates = [
-      row.marker.style.fill,
-      brand?.accent,
-      brand?.primary,
-      brand?.foreground,
-      "#facc15",
-      "#101820",
-    ];
-    if (!rgba(row.bar.style.fill))
-      throw Error(
-        "Targeted highlight needs a numeric current bar color. Normalize its fill using an explicit native hex/rgb/hsl edit first; timing-only updates remain available.",
-      );
-    const color =
-      p.highlightColor ??
-      candidates.find(
-        (value) =>
-          rgba(value) &&
-          !sameColor(value, row.bar.style.fill) &&
-          (row.value !== 0 || !sameColor(value, row.marker.style.fill)),
-      );
-    if (typeof color !== "string")
-      throw Error(
-        "No distinct current-palette highlight is available. Supply an explicit visible numeric accent.",
-      );
-    colorValueSchema.parse(color);
-    const parsed = rgba(color);
-    if (!parsed || parsed.alpha <= 0)
-      throw Error("Use a visible numeric hex/rgb/hsl highlight color.");
-    if (sameColor(color, row.bar.style.fill))
-      throw Error(
-        "Highlight color already equals the target bar fill; choose a distinct accent.",
-      );
-    if (row.value === 0 && sameColor(color, row.marker.style.fill))
-      throw Error(
-        "A zero-value bar needs a distinct visible marker highlight.",
-      );
-    set(row.nodes.bar, ["style", "fill"], color);
-    set(row.nodes.marker, ["style", "fill"], color);
+    const background =
+      chart.root.style.background ??
+      chart.root.style.backgroundColor ??
+      document.format.backgroundColor;
+    const color = chooseHighlight({
+      requested: p.highlightColor,
+      current: row.value === 0 ? row.marker.style.fill : row.bar.style.fill,
+      bar: row.bar.style.fill,
+      line: line.style.stroke,
+      background,
+      brand: [
+        brand?.accent,
+        brand?.primary,
+        brand?.foreground,
+        brand?.background,
+      ],
+    });
+    // Preserve the line and marker paints on nonzero bars. Reusing the bar's
+    // highlight for the marker would cover the connecting line at the vertex.
+    if (row.value === 0) set(row.nodes.marker, ["style", "fill"], color);
+    else set(row.nodes.bar, ["style", "fill"], color);
+    highlight = {
+      key: row.key,
+      target: row.value === 0 ? "marker" : "bar",
+      color,
+      lineContrast: contrast(
+        opaquePaint(color, "highlight"),
+        opaquePaint(line.style.stroke, "connecting line"),
+      ),
+      backgroundContrast: contrast(
+        opaquePaint(color, "highlight"),
+        opaquePaint(background, "chart background"),
+      ),
+      policy: highlightPolicy,
+      coverage:
+        "Opaque static paint separation only; verify actual opacity, effects and motion in the owned preview. Not an accessibility certificate.",
+    };
   }
   if (p.barRevealFrames !== undefined) {
     if (
@@ -755,6 +866,7 @@ export async function prepareNativeChartUpdate(
   }
   return {
     ...(await descriptor(request, document, chart)),
+    ...(highlight ? { highlight } : {}),
     commands,
     note: "Apply only these targeted commands to the existing chart. All label text/colors, values, static geometry, IDs and unrelated properties remain unchanged.",
   };
