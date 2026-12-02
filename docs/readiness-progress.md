@@ -1,6 +1,29 @@
 # Readiness execution ledger
 
-Started on 2026-11-01. Last updated on 2026-11-19. The harness plan remains the acceptance contract.
+Started on 2026-11-01. Last updated on 2026-12-03. The harness plan remains the acceptance contract.
+
+## R38 · natural chart creation and follow-ups (2026-12-03)
+
+[Qualification completed](chart-workflow-r38-2026-12-02.md): **4/4 chains,
+8/8 turns**, two ordinary wording variants in local AgentService and commercial
+SDK adapters. Each chain creates the fixed four-point shared-scale bar/line chart,
+then preserves a real manual Week one/mint edit while emphasizing W3 and slowing
+its reveal. Owned preview pixels, exact decoded/playable exports, independent
+visual review and a complete two-second reading hold passed.
+
+The approved US$20 / 160-request campaign closed at **122 requests /
+US$8.4766955**, with zero unknown or pending usage. Two earlier genuine failures
+remain failed. A singular-unit evaluator false rejection has immutable v2
+saved-output regrades; its copied-store continuation reviewed the original
+creation and authored only the planned follow-up. No creation regeneration or
+silent failure replacement occurred. A separate zero-call preflight/idempotence
+fix is recorded. Product source is `da00235`; evaluator commits are `4015771`
+and `15440b6`, with identical final runtime/package bytes across accepted cohorts.
+
+This closes the bounded R38 chart milestone. It does not promote stable agent
+0.2.10 defaults, publish engine 1.3.2-rc.1, establish production auth/billing
+acceptance, or close the earlier speech/walkthrough matrix. Exact source/package
+identities, earlier failures, checks and local artifact paths are in the record.
 
 ## R28 · required content visibility (2026-11-23)
 

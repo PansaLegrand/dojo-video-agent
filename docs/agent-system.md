@@ -2,7 +2,10 @@
 
 The stable source default is kit **0.2.10**, retaining local v14/commercial v15
 and all previous archives. Brand Kits or `DOJO_VISUAL_REVIEW=1` select candidate
-**0.2.12**; existing 0.2.11 runs keep their archive. Engine is **1.3.1**.
+**0.2.12**; existing 0.2.11 runs keep their archive. The published engine baseline
+is **1.3.1**; the current local package candidate is **1.3.2-rc.1**.
+[R38 chart qualification](chart-workflow-r38-2026-12-02.md) passed four chains /
+eight turns at 122 requests / US$8.4766955, without default promotion.
 The controlled R33 repair passed, while the unassisted R34 sequence and paired
 R36 comparison remain incomplete. See [current qualification](creative-qualification-r36-2026-11-22.md).
 New local-v14 and external MCP reviews freeze `requiredTextLayout: sampled-v3` / `authoringGuide: complete-v1`;
@@ -17,7 +20,9 @@ There are no engine, database, provider SDK or credit dependencies in either kit
 ## Local source and accepted baseline
 
 The local API starts new runs with `local-editor-v14`. Its commercial counterpart
-is `commercial-editing-v15`. The engine dependency is **1.3.1**. New unbranded local
+is `commercial-editing-v15`. The installed engine candidate is **1.3.2-rc.1**;
+its upstream bytes and unpublished status are recorded in the
+[R38 source table](chart-workflow-r38-2026-12-02.md#source-and-package-identities). New unbranded local
 runs use stable 0.2.10; the candidate selection above preserves the same profiles.
 New runs persist `agentKitVersion`; old local-v14 records
 without it resolve to original public 0.2.8. Original archives and completed
@@ -421,3 +426,22 @@ edits are unchanged. The controlled campaign passed 4/4 task/host chains at 57
 requests / US$3.160864, including one separately recorded saved-output grader
 correction. See [the qualification recipe](../evals/draft-workspace/README.md).
 This is mechanism acceptance, not general creative-quality promotion.
+
+
+## R38 chart creation and manual-edit-preserving follow-ups
+
+Candidate requests freeze `chartAuthoring: shared-v1` and `chartPreview: owned-v1`.
+The shared prepare/inspect/update tools preserve point identities, manual labels,
+geometry and unrelated content; chart visual changes require an owned preview
+before finalization. Default highlight selection checks line/background contrast
+and rejects ambiguous manual compositing. Existing simple-text and retained-run
+behavior stays intact.
+
+The [R38 qualification record](chart-workflow-r38-2026-12-02.md) accepts four
+natural-prompt chains / eight turns across local AgentService and commercial SDK
+hosts, including real manual edits and exact decoded exports. Accounting closed
+at 122 Kie requests / US$8.4766955, zero unknown/pending. Two genuine failures and
+one explicitly corrected evaluator false rejection remain retained. V2 regrades
+and a copied-store continuation reused original outputs without regenerating the
+creation. This fixed-data candidate result does not close the earlier broader
+workflow matrix or establish default promotion, npm release or deployment.
