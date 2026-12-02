@@ -1,0 +1,166 @@
+{
+  "format": "dojo-video-engine.release-manifest",
+  "version": 2,
+  "releaseVersion": "1.3.2-rc.1",
+  "gitCommit": "12e95bfcc8a26a7a794f2895bf5ab84daa0c4a55",
+  "node": "v20.19.5",
+  "packageManager": "pnpm@10.34.5",
+  "lockfile": {
+    "file": "pnpm-lock.yaml",
+    "byteLength": 51605,
+    "sha256": "965669a72ef4e8bad4ea10141f62102bed6a4fa2a6d02cca44d7b56aa962aa08"
+  },
+  "sbom": {
+    "file": "release.cdx.json",
+    "byteLength": 46480,
+    "sha256": "aaa6e8387bd6f1d7140904766c520de4513d17e61fe4122c798cdd25c8a31b13"
+  },
+  "licenses": {
+    "file": "release-licenses.json",
+    "byteLength": 7701,
+    "sha256": "d8f5b8b8eaed9124b0e73e3a8723fa86f3ca5ae3297305cd299278eb1b86f60c"
+  },
+  "audit": {
+    "file": "release-audit.json",
+    "byteLength": 3259,
+    "sha256": "22f995783c7cddd03508ecbb3f90a97f8e467c992ad333fddd21e0f6f57c153f"
+  },
+  "packages": [
+    {
+      "name": "@dojo-video-engine/agent-tools",
+      "version": "1.3.2-rc.1",
+      "file": "dojo-video-engine-agent-tools-1.3.2-rc.1.tgz",
+      "byteLength": 80664,
+      "sha256": "28bd66751bc968334ff626076ceebd1651076b1d9dabbd0f92fc594c9ca49699",
+      "integrity": "sha512-rtDSIXlfdkZj5rQ5W01y51lkepfgmal0CFdrqpmBgV4EY++WW4mXR+Uie8gISfx8LWaEcIkDax9Tu5Pm+HpJQQ=="
+    },
+    {
+      "name": "@dojo-video-engine/authoring",
+      "version": "1.3.2-rc.1",
+      "file": "dojo-video-engine-authoring-1.3.2-rc.1.tgz",
+      "byteLength": 15260,
+      "sha256": "a725c948b2d38254c3b0c307bced386ccfb8120f5525cace4dc116edc847aa30",
+      "integrity": "sha512-9WR7n/xOI1un/Wvts8YVZxqXAoqDTTTDrCPS5tUjnpfxk2XgY4CRBQ53YYugcRtA6WpLX1WhZDnmwJywxjWdDA=="
+    },
+    {
+      "name": "@dojo-video-engine/cli",
+      "version": "1.3.2-rc.1",
+      "file": "dojo-video-engine-cli-1.3.2-rc.1.tgz",
+      "byteLength": 9062,
+      "sha256": "49027f8408d25d22b7654f0763304a42d17c416ab24f884f87f6d858362287b4",
+      "integrity": "sha512-R4Jz0lWxlHebH/rF/tMIGEr5IN9TH69bnq+B0oHGBIYI2jijJ/de5d1eq+32xi0dxzybYobqtLWFIf5WJf3Ctg=="
+    },
+    {
+      "name": "@dojo-video-engine/commands",
+      "version": "1.3.2-rc.1",
+      "file": "dojo-video-engine-commands-1.3.2-rc.1.tgz",
+      "byteLength": 61857,
+      "sha256": "71cbdeb39bd8fdcb2663687d2af5f470e027025d9eda78f6d28ce8673b9c14f3",
+      "integrity": "sha512-yuw4wb9dpLbEcrf24wXDok8JV7fkUpJHEa84as/cPt/M79VqoAaNRn2an9gHyCoHr21cb4TWOGKGEHQUXBbTOw=="
+    },
+    {
+      "name": "@dojo-video-engine/core",
+      "version": "1.3.2-rc.1",
+      "file": "dojo-video-engine-core-1.3.2-rc.1.tgz",
+      "byteLength": 59897,
+      "sha256": "fa48ed51c639a016b369e71b553056543c7e361ef9485aea4c1223dda90cd77d",
+      "integrity": "sha512-KPP9cdKEUSo99gPtxlzhgBQC6P2mEYM6Fmh2cX1veyRwh4KN001XSYxq18B6jtIt37zLTR40/LrtyBCVtXfczw=="
+    },
+    {
+      "name": "@dojo-video-engine/create",
+      "version": "1.3.2-rc.1",
+      "file": "dojo-video-engine-create-1.3.2-rc.1.tgz",
+      "byteLength": 6253,
+      "sha256": "d1564986edaa20304971819087aa5f53b39d252109b93bd9e875f71e4c62c764",
+      "integrity": "sha512-mNoqmFV9J5xQb99x4UmkjqaWBlW2Y4alOKLd9AU9vkmTioI5K+k9Md3jo0+WAFc/g93GJTFVDmshNXzp2c/3fQ=="
+    },
+    {
+      "name": "@dojo-video-engine/export",
+      "version": "1.3.2-rc.1",
+      "file": "dojo-video-engine-export-1.3.2-rc.1.tgz",
+      "byteLength": 62783,
+      "sha256": "358e4a364858c6b28f05aa796c589c946b8e95ea2386f786e72cb34494bd9daf",
+      "integrity": "sha512-c16cowkJngAZkpdj3SzVGo1R/ShvdYwfqPr8IgscsaTHD2uQLXNJCSo4dEwAazNm5VvyJTz8uWlzCXt5W/ne7g=="
+    },
+    {
+      "name": "@dojo-video-engine/extensions",
+      "version": "1.3.2-rc.1",
+      "file": "dojo-video-engine-extensions-1.3.2-rc.1.tgz",
+      "byteLength": 23793,
+      "sha256": "c5f67645f401ef2413c3e8410eaa41af18c5db11662c55ebbb23d953ef4dd51c",
+      "integrity": "sha512-x0o2Ac8S9cfBZ5sZeAwcWKvmL8f4bJKW8lh4LrW8MCxWkJlLrINdoT2iZ62xy3AVtNTDPVksOwsyxe5vEivy0g=="
+    },
+    {
+      "name": "@dojo-video-engine/inspection",
+      "version": "1.3.2-rc.1",
+      "file": "dojo-video-engine-inspection-1.3.2-rc.1.tgz",
+      "byteLength": 29791,
+      "sha256": "4814d28fb43ec2e6c2da3b542352f59a0b335a1de4780cba51747a7e77f6f1d8",
+      "integrity": "sha512-Y7loJdxmMpIMzvhOEzX3EB4ctVyjKsOG5Q5ffHk5h5T7jlm4pAKASqGuFlChgn0EFXU3zxN+ktzHdkq3jJMT5Q=="
+    },
+    {
+      "name": "@dojo-video-engine/interchange",
+      "version": "1.3.2-rc.1",
+      "file": "dojo-video-engine-interchange-1.3.2-rc.1.tgz",
+      "byteLength": 45893,
+      "sha256": "4eafe3c914cd32f1810ab334055b7ba42017eb39a90b152ea5cfbddc0106cf53",
+      "integrity": "sha512-L3hRABbneRtYVuZtpykdv1SeotU/7ESjLhk3KvcE6La5V9ZUrMGazPDG8Sz2nqMYTbOK9nbV3pTbDUxKPz2H8w=="
+    },
+    {
+      "name": "@dojo-video-engine/layout",
+      "version": "1.3.2-rc.1",
+      "file": "dojo-video-engine-layout-1.3.2-rc.1.tgz",
+      "byteLength": 70452,
+      "sha256": "4812765bf3a630128d0545b4ecdbe19c25d044acd8fefee273a4cb2ebae6e25d",
+      "integrity": "sha512-jou2f7NoL8gokuJN2kkxS6WGHb9aZRrfHNKf7/zGQJp5nfCeuroVgI2FnUCV2TxRIaRTo/Vuiwa/vnHtMkZRCg=="
+    },
+    {
+      "name": "@dojo-video-engine/player",
+      "version": "1.3.2-rc.1",
+      "file": "dojo-video-engine-player-1.3.2-rc.1.tgz",
+      "byteLength": 23618,
+      "sha256": "68bc0476a666a0630818f84fee4924ea5837b82eb056050f3c119c8fb1bc4ab9",
+      "integrity": "sha512-D+Wep4xvG+Q4sdnjg1C+fwIRQPDIfZ92+rue+Pc4R3xBBP28WFTQSX10H3lIVi4bulpK5X6nHGj8WX9SNjP0fQ=="
+    },
+    {
+      "name": "@dojo-video-engine/presets",
+      "version": "1.3.2-rc.1",
+      "file": "dojo-video-engine-presets-1.3.2-rc.1.tgz",
+      "byteLength": 187583,
+      "sha256": "4e685ce1167e735544f410b574385abd93c52e787000076db8f421680675e967",
+      "integrity": "sha512-CNDuRKmD5tvg98mvQfbntfvK07x8vwdO0PSRXdffG9WRe6Bk2hrZsiWRjWj3cCbjSskaFHJtaqJVAcSkwYMk4g=="
+    },
+    {
+      "name": "@dojo-video-engine/renderer-canvas2d",
+      "version": "1.3.2-rc.1",
+      "file": "dojo-video-engine-renderer-canvas2d-1.3.2-rc.1.tgz",
+      "byteLength": 166296,
+      "sha256": "f379d9811268ead6b417c2f5e440a5efa960c91585db3dd2b0bebd1142eb8b38",
+      "integrity": "sha512-7ELbR3QfTPm1eCs8C6O729uiROPov7nbViDa5CUYstBZRy/2WVt7+FMj59YRS595m3PRMA4sfZEPKpziZ05JFg=="
+    },
+    {
+      "name": "@dojo-video-engine/runtime",
+      "version": "1.3.2-rc.1",
+      "file": "dojo-video-engine-runtime-1.3.2-rc.1.tgz",
+      "byteLength": 22568,
+      "sha256": "17f3afa2417c6c41bc930ebbbdefb742d01792b285a6aafd928080c7c17d0a85",
+      "integrity": "sha512-cJYfm3cMO33X6ShgNtLgVfgHepfrcrUo1TKPlvBQK/iHSHr+ldK4vZJvtNsL9OsDU3GNW9CpQJdEax/rKfiqPQ=="
+    },
+    {
+      "name": "@dojo-video-engine/schema",
+      "version": "1.3.2-rc.1",
+      "file": "dojo-video-engine-schema-1.3.2-rc.1.tgz",
+      "byteLength": 93231,
+      "sha256": "c1c47614fd535739223ff018db7044ebf0e965d1cc507fdd636b499b28a118c4",
+      "integrity": "sha512-wj8/g0k69Tok3/RH+pe/N4Dm/wxDUeGH2scwpRi0eGSDAdshPJHLMMRJnm7LXVQ1wAoLl1PLSv8oCRqH0ROJnQ=="
+    },
+    {
+      "name": "@dojo-video-engine/three",
+      "version": "1.3.2-rc.1",
+      "file": "dojo-video-engine-three-1.3.2-rc.1.tgz",
+      "byteLength": 17772,
+      "sha256": "fe68cfe1b15b28133e7639a592b6106d9a4a4d75fffeb685b6349b92ea9129d1",
+      "integrity": "sha512-Zl+NRnENk7pSFA1eAlincR5NX4bc/qBP4V/x1ir6Sm32K5hWzOGLCM+Bj6jAQw1VN0oMP0UDE/wG1P1oS+lpmg=="
+    }
+  ]
+}

@@ -1,0 +1,1803 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-02T22:14:40+08:00",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "dojo-video-engine-release-bundler",
+          "version": "1"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "name": "dojo-video-engine-release-set",
+      "version": "1.3.2-rc.1",
+      "bom-ref": "pkg:generic/dojo-video-engine-release-set@1.3.2-rc.1",
+      "properties": [
+        {
+          "name": "dojo-video-engine:gitCommit",
+          "value": "a67dd1b8b0fce05d30dfe81fdc0bf0a1ac2926e4"
+        },
+        {
+          "name": "dojo-video-engine:pnpmLockSha256",
+          "value": "965669a72ef4e8bad4ea10141f62102bed6a4fa2a6d02cca44d7b56aa962aa08"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "group": "dojo-video-engine",
+      "name": "agent-tools",
+      "version": "1.3.2-rc.1",
+      "bom-ref": "pkg:npm/%40dojo-video-engine/agent-tools@1.3.2-rc.1",
+      "purl": "pkg:npm/%40dojo-video-engine/agent-tools@1.3.2-rc.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1fa90a4f8bd7e308bf61f6fd1afc4d27a6bf46a2f61c44853bc434eca8d4c807"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "true"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "dojo-video-engine",
+      "name": "authoring",
+      "version": "1.3.2-rc.1",
+      "bom-ref": "pkg:npm/%40dojo-video-engine/authoring@1.3.2-rc.1",
+      "purl": "pkg:npm/%40dojo-video-engine/authoring@1.3.2-rc.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a725c948b2d38254c3b0c307bced386ccfb8120f5525cace4dc116edc847aa30"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "true"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "dojo-video-engine",
+      "name": "cli",
+      "version": "1.3.2-rc.1",
+      "bom-ref": "pkg:npm/%40dojo-video-engine/cli@1.3.2-rc.1",
+      "purl": "pkg:npm/%40dojo-video-engine/cli@1.3.2-rc.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2e0d41cdbbc68f15bebcfe99c9493944fed94a5a339f93cc6692289d101e9f6a"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "true"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "dojo-video-engine",
+      "name": "commands",
+      "version": "1.3.2-rc.1",
+      "bom-ref": "pkg:npm/%40dojo-video-engine/commands@1.3.2-rc.1",
+      "purl": "pkg:npm/%40dojo-video-engine/commands@1.3.2-rc.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "babccea0f17a653bfbf51827faad5013d06c0a4d3056eb65e9c5690536764f41"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "true"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "dojo-video-engine",
+      "name": "core",
+      "version": "1.3.2-rc.1",
+      "bom-ref": "pkg:npm/%40dojo-video-engine/core@1.3.2-rc.1",
+      "purl": "pkg:npm/%40dojo-video-engine/core@1.3.2-rc.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fa48ed51c639a016b369e71b553056543c7e361ef9485aea4c1223dda90cd77d"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "true"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "dojo-video-engine",
+      "name": "create",
+      "version": "1.3.2-rc.1",
+      "bom-ref": "pkg:npm/%40dojo-video-engine/create@1.3.2-rc.1",
+      "purl": "pkg:npm/%40dojo-video-engine/create@1.3.2-rc.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d1564986edaa20304971819087aa5f53b39d252109b93bd9e875f71e4c62c764"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "true"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "dojo-video-engine",
+      "name": "export",
+      "version": "1.3.2-rc.1",
+      "bom-ref": "pkg:npm/%40dojo-video-engine/export@1.3.2-rc.1",
+      "purl": "pkg:npm/%40dojo-video-engine/export@1.3.2-rc.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "30da9fc064236da34d52989f1f61dd7ca5170071b453915a4a2c392e011383c2"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "true"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "dojo-video-engine",
+      "name": "extensions",
+      "version": "1.3.2-rc.1",
+      "bom-ref": "pkg:npm/%40dojo-video-engine/extensions@1.3.2-rc.1",
+      "purl": "pkg:npm/%40dojo-video-engine/extensions@1.3.2-rc.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c5f67645f401ef2413c3e8410eaa41af18c5db11662c55ebbb23d953ef4dd51c"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "true"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "dojo-video-engine",
+      "name": "inspection",
+      "version": "1.3.2-rc.1",
+      "bom-ref": "pkg:npm/%40dojo-video-engine/inspection@1.3.2-rc.1",
+      "purl": "pkg:npm/%40dojo-video-engine/inspection@1.3.2-rc.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4814d28fb43ec2e6c2da3b542352f59a0b335a1de4780cba51747a7e77f6f1d8"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "true"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "dojo-video-engine",
+      "name": "interchange",
+      "version": "1.3.2-rc.1",
+      "bom-ref": "pkg:npm/%40dojo-video-engine/interchange@1.3.2-rc.1",
+      "purl": "pkg:npm/%40dojo-video-engine/interchange@1.3.2-rc.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4eafe3c914cd32f1810ab334055b7ba42017eb39a90b152ea5cfbddc0106cf53"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "true"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "dojo-video-engine",
+      "name": "layout",
+      "version": "1.3.2-rc.1",
+      "bom-ref": "pkg:npm/%40dojo-video-engine/layout@1.3.2-rc.1",
+      "purl": "pkg:npm/%40dojo-video-engine/layout@1.3.2-rc.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4812765bf3a630128d0545b4ecdbe19c25d044acd8fefee273a4cb2ebae6e25d"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "true"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "dojo-video-engine",
+      "name": "player",
+      "version": "1.3.2-rc.1",
+      "bom-ref": "pkg:npm/%40dojo-video-engine/player@1.3.2-rc.1",
+      "purl": "pkg:npm/%40dojo-video-engine/player@1.3.2-rc.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9e45d04764ad7798aafc51d75dc7f1c39585f3b3040e0c6b377e8d6733d2b604"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "true"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "dojo-video-engine",
+      "name": "presets",
+      "version": "1.3.2-rc.1",
+      "bom-ref": "pkg:npm/%40dojo-video-engine/presets@1.3.2-rc.1",
+      "purl": "pkg:npm/%40dojo-video-engine/presets@1.3.2-rc.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4e685ce1167e735544f410b574385abd93c52e787000076db8f421680675e967"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "true"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "dojo-video-engine",
+      "name": "renderer-canvas2d",
+      "version": "1.3.2-rc.1",
+      "bom-ref": "pkg:npm/%40dojo-video-engine/renderer-canvas2d@1.3.2-rc.1",
+      "purl": "pkg:npm/%40dojo-video-engine/renderer-canvas2d@1.3.2-rc.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3e8c2c40bf837fc49dc0c14b915f9a7806f5cd2e24907ef117128f6b854172e6"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "true"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "dojo-video-engine",
+      "name": "runtime",
+      "version": "1.3.2-rc.1",
+      "bom-ref": "pkg:npm/%40dojo-video-engine/runtime@1.3.2-rc.1",
+      "purl": "pkg:npm/%40dojo-video-engine/runtime@1.3.2-rc.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "17f3afa2417c6c41bc930ebbbdefb742d01792b285a6aafd928080c7c17d0a85"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "true"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "dojo-video-engine",
+      "name": "schema",
+      "version": "1.3.2-rc.1",
+      "bom-ref": "pkg:npm/%40dojo-video-engine/schema@1.3.2-rc.1",
+      "purl": "pkg:npm/%40dojo-video-engine/schema@1.3.2-rc.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c1c47614fd535739223ff018db7044ebf0e965d1cc507fdd636b499b28a118c4"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "true"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "dojo-video-engine",
+      "name": "three",
+      "version": "1.3.2-rc.1",
+      "bom-ref": "pkg:npm/%40dojo-video-engine/three@1.3.2-rc.1",
+      "purl": "pkg:npm/%40dojo-video-engine/three@1.3.2-rc.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ce6cb5565d5c015a70e988730d599c41c55bc553f59e312bed44ac20999d892f"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "true"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "aix-ppc64",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/aix-ppc64@0.28.2",
+      "purl": "pkg:npm/%40esbuild/aix-ppc64@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "android-arm",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/android-arm@0.28.2",
+      "purl": "pkg:npm/%40esbuild/android-arm@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "android-arm64",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/android-arm64@0.28.2",
+      "purl": "pkg:npm/%40esbuild/android-arm64@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "android-x64",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/android-x64@0.28.2",
+      "purl": "pkg:npm/%40esbuild/android-x64@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "darwin-arm64",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/darwin-arm64@0.28.2",
+      "purl": "pkg:npm/%40esbuild/darwin-arm64@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "darwin-x64",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/darwin-x64@0.28.2",
+      "purl": "pkg:npm/%40esbuild/darwin-x64@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "freebsd-arm64",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/freebsd-arm64@0.28.2",
+      "purl": "pkg:npm/%40esbuild/freebsd-arm64@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "freebsd-x64",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/freebsd-x64@0.28.2",
+      "purl": "pkg:npm/%40esbuild/freebsd-x64@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "linux-arm",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/linux-arm@0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-arm@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "linux-arm64",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/linux-arm64@0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-arm64@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "linux-ia32",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/linux-ia32@0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-ia32@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "linux-loong64",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/linux-loong64@0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-loong64@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "linux-mips64el",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/linux-mips64el@0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-mips64el@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "linux-ppc64",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/linux-ppc64@0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-ppc64@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "linux-riscv64",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/linux-riscv64@0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-riscv64@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "linux-s390x",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/linux-s390x@0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-s390x@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "linux-x64",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/linux-x64@0.28.2",
+      "purl": "pkg:npm/%40esbuild/linux-x64@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "netbsd-arm64",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/netbsd-arm64@0.28.2",
+      "purl": "pkg:npm/%40esbuild/netbsd-arm64@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "netbsd-x64",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/netbsd-x64@0.28.2",
+      "purl": "pkg:npm/%40esbuild/netbsd-x64@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "openbsd-arm64",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/openbsd-arm64@0.28.2",
+      "purl": "pkg:npm/%40esbuild/openbsd-arm64@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "openbsd-x64",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/openbsd-x64@0.28.2",
+      "purl": "pkg:npm/%40esbuild/openbsd-x64@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "openharmony-arm64",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/openharmony-arm64@0.28.2",
+      "purl": "pkg:npm/%40esbuild/openharmony-arm64@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "sunos-x64",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/sunos-x64@0.28.2",
+      "purl": "pkg:npm/%40esbuild/sunos-x64@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "win32-arm64",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/win32-arm64@0.28.2",
+      "purl": "pkg:npm/%40esbuild/win32-arm64@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "win32-ia32",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/win32-ia32@0.28.2",
+      "purl": "pkg:npm/%40esbuild/win32-ia32@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "esbuild",
+      "name": "win32-x64",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/%40esbuild/win32-x64@0.28.2",
+      "purl": "pkg:npm/%40esbuild/win32-x64@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "types",
+      "name": "dom-mediacapture-transform",
+      "version": "0.1.11",
+      "bom-ref": "pkg:npm/%40types/dom-mediacapture-transform@0.1.11",
+      "purl": "pkg:npm/%40types/dom-mediacapture-transform@0.1.11",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "types",
+      "name": "dom-webcodecs",
+      "version": "0.1.13",
+      "bom-ref": "pkg:npm/%40types/dom-webcodecs@0.1.13",
+      "purl": "pkg:npm/%40types/dom-webcodecs@0.1.13",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "bidi-js",
+      "version": "1.0.3",
+      "bom-ref": "pkg:npm/bidi-js@1.0.3",
+      "purl": "pkg:npm/bidi-js@1.0.3",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "esbuild",
+      "version": "0.28.2",
+      "bom-ref": "pkg:npm/esbuild@0.28.2",
+      "purl": "pkg:npm/esbuild@0.28.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "fsevents",
+      "version": "2.3.3",
+      "bom-ref": "pkg:npm/fsevents@2.3.3",
+      "purl": "pkg:npm/fsevents@2.3.3",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "mediabunny",
+      "version": "1.50.3",
+      "bom-ref": "pkg:npm/mediabunny@1.50.3",
+      "purl": "pkg:npm/mediabunny@1.50.3",
+      "licenses": [
+        {
+          "expression": "MPL-2.0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "require-from-string",
+      "version": "2.0.2",
+      "bom-ref": "pkg:npm/require-from-string@2.0.2",
+      "purl": "pkg:npm/require-from-string@2.0.2",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "saxes",
+      "version": "6.0.0",
+      "bom-ref": "pkg:npm/saxes@6.0.0",
+      "purl": "pkg:npm/saxes@6.0.0",
+      "licenses": [
+        {
+          "expression": "ISC"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "svg-path-properties",
+      "version": "1.3.0",
+      "bom-ref": "pkg:npm/svg-path-properties@1.3.0",
+      "purl": "pkg:npm/svg-path-properties@1.3.0",
+      "licenses": [
+        {
+          "expression": "ISC"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "three",
+      "version": "0.187.0",
+      "bom-ref": "pkg:npm/three@0.187.0",
+      "purl": "pkg:npm/three@0.187.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "tsx",
+      "version": "4.23.12",
+      "bom-ref": "pkg:npm/tsx@4.23.12",
+      "purl": "pkg:npm/tsx@4.23.12",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "xmlchars",
+      "version": "2.2.0",
+      "bom-ref": "pkg:npm/xmlchars@2.2.0",
+      "purl": "pkg:npm/xmlchars@2.2.0",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "zod",
+      "version": "4.6.7",
+      "bom-ref": "pkg:npm/zod@4.6.7",
+      "purl": "pkg:npm/zod@4.6.7",
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "zod-to-json-schema",
+      "version": "3.25.2",
+      "bom-ref": "pkg:npm/zod-to-json-schema@3.25.2",
+      "purl": "pkg:npm/zod-to-json-schema@3.25.2",
+      "licenses": [
+        {
+          "expression": "ISC"
+        }
+      ],
+      "properties": [
+        {
+          "name": "dojo-video-engine:publicReleaseRoot",
+          "value": "false"
+        },
+        {
+          "name": "dojo-video-engine:currentPlatformCompatible",
+          "value": "true"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:generic/dojo-video-engine-release-set@1.3.2-rc.1",
+      "dependsOn": [
+        "pkg:npm/%40dojo-video-engine/agent-tools@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/authoring@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/cli@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/commands@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/core@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/create@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/export@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/extensions@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/inspection@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/interchange@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/layout@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/player@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/presets@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/renderer-canvas2d@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/runtime@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/schema@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/three@1.3.2-rc.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40dojo-video-engine/agent-tools@1.3.2-rc.1",
+      "dependsOn": [
+        "pkg:npm/%40dojo-video-engine/commands@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/export@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/extensions@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/inspection@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/presets@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/renderer-canvas2d@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/schema@1.3.2-rc.1",
+        "pkg:npm/zod-to-json-schema@3.25.2",
+        "pkg:npm/zod@4.6.7"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40dojo-video-engine/authoring@1.3.2-rc.1",
+      "dependsOn": [
+        "pkg:npm/%40dojo-video-engine/core@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/presets@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/schema@1.3.2-rc.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40dojo-video-engine/cli@1.3.2-rc.1",
+      "dependsOn": [
+        "pkg:npm/%40dojo-video-engine/agent-tools@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/inspection@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/schema@1.3.2-rc.1",
+        "pkg:npm/tsx@4.23.12"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40dojo-video-engine/commands@1.3.2-rc.1",
+      "dependsOn": [
+        "pkg:npm/%40dojo-video-engine/presets@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/schema@1.3.2-rc.1",
+        "pkg:npm/zod-to-json-schema@3.25.2",
+        "pkg:npm/zod@4.6.7"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40dojo-video-engine/core@1.3.2-rc.1",
+      "dependsOn": [
+        "pkg:npm/%40dojo-video-engine/schema@1.3.2-rc.1",
+        "pkg:npm/bidi-js@1.0.3"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40dojo-video-engine/create@1.3.2-rc.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40dojo-video-engine/export@1.3.2-rc.1",
+      "dependsOn": [
+        "pkg:npm/%40dojo-video-engine/core@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/renderer-canvas2d@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/schema@1.3.2-rc.1",
+        "pkg:npm/mediabunny@1.50.3"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40dojo-video-engine/extensions@1.3.2-rc.1",
+      "dependsOn": [
+        "pkg:npm/%40dojo-video-engine/schema@1.3.2-rc.1",
+        "pkg:npm/zod-to-json-schema@3.25.2",
+        "pkg:npm/zod@4.6.7"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40dojo-video-engine/inspection@1.3.2-rc.1",
+      "dependsOn": [
+        "pkg:npm/%40dojo-video-engine/core@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/schema@1.3.2-rc.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40dojo-video-engine/interchange@1.3.2-rc.1",
+      "dependsOn": [
+        "pkg:npm/%40dojo-video-engine/schema@1.3.2-rc.1",
+        "pkg:npm/saxes@6.0.0",
+        "pkg:npm/zod-to-json-schema@3.25.2",
+        "pkg:npm/zod@4.6.7"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40dojo-video-engine/layout@1.3.2-rc.1",
+      "dependsOn": [
+        "pkg:npm/%40dojo-video-engine/core@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/schema@1.3.2-rc.1",
+        "pkg:npm/zod-to-json-schema@3.25.2",
+        "pkg:npm/zod@4.6.7"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40dojo-video-engine/player@1.3.2-rc.1",
+      "dependsOn": [
+        "pkg:npm/%40dojo-video-engine/export@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/renderer-canvas2d@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/schema@1.3.2-rc.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40dojo-video-engine/presets@1.3.2-rc.1",
+      "dependsOn": [
+        "pkg:npm/%40dojo-video-engine/schema@1.3.2-rc.1",
+        "pkg:npm/zod@4.6.7"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40dojo-video-engine/renderer-canvas2d@1.3.2-rc.1",
+      "dependsOn": [
+        "pkg:npm/%40dojo-video-engine/core@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/extensions@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/runtime@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/schema@1.3.2-rc.1",
+        "pkg:npm/mediabunny@1.50.3",
+        "pkg:npm/svg-path-properties@1.3.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40dojo-video-engine/runtime@1.3.2-rc.1",
+      "dependsOn": [
+        "pkg:npm/%40dojo-video-engine/core@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/schema@1.3.2-rc.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40dojo-video-engine/schema@1.3.2-rc.1",
+      "dependsOn": [
+        "pkg:npm/zod-to-json-schema@3.25.2",
+        "pkg:npm/zod@4.6.7"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40dojo-video-engine/three@1.3.2-rc.1",
+      "dependsOn": [
+        "pkg:npm/%40dojo-video-engine/core@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/extensions@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/renderer-canvas2d@1.3.2-rc.1",
+        "pkg:npm/%40dojo-video-engine/schema@1.3.2-rc.1",
+        "pkg:npm/three@0.187.0",
+        "pkg:npm/zod@4.6.7"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/aix-ppc64@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/android-arm@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/android-arm64@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/android-x64@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/darwin-arm64@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/darwin-x64@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/freebsd-arm64@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/freebsd-x64@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/linux-arm@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/linux-arm64@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/linux-ia32@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/linux-loong64@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/linux-mips64el@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/linux-ppc64@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/linux-riscv64@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/linux-s390x@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/linux-x64@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/netbsd-arm64@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/netbsd-x64@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/openbsd-arm64@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/openbsd-x64@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/openharmony-arm64@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/sunos-x64@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/win32-arm64@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/win32-ia32@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40esbuild/win32-x64@0.28.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40types/dom-mediacapture-transform@0.1.11",
+      "dependsOn": [
+        "pkg:npm/%40types/dom-webcodecs@0.1.13"
+      ]
+    },
+    {
+      "ref": "pkg:npm/%40types/dom-webcodecs@0.1.13",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/bidi-js@1.0.3",
+      "dependsOn": [
+        "pkg:npm/require-from-string@2.0.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/esbuild@0.28.2",
+      "dependsOn": [
+        "pkg:npm/%40esbuild/aix-ppc64@0.28.2",
+        "pkg:npm/%40esbuild/android-arm64@0.28.2",
+        "pkg:npm/%40esbuild/android-arm@0.28.2",
+        "pkg:npm/%40esbuild/android-x64@0.28.2",
+        "pkg:npm/%40esbuild/darwin-arm64@0.28.2",
+        "pkg:npm/%40esbuild/darwin-x64@0.28.2",
+        "pkg:npm/%40esbuild/freebsd-arm64@0.28.2",
+        "pkg:npm/%40esbuild/freebsd-x64@0.28.2",
+        "pkg:npm/%40esbuild/linux-arm64@0.28.2",
+        "pkg:npm/%40esbuild/linux-arm@0.28.2",
+        "pkg:npm/%40esbuild/linux-ia32@0.28.2",
+        "pkg:npm/%40esbuild/linux-loong64@0.28.2",
+        "pkg:npm/%40esbuild/linux-mips64el@0.28.2",
+        "pkg:npm/%40esbuild/linux-ppc64@0.28.2",
+        "pkg:npm/%40esbuild/linux-riscv64@0.28.2",
+        "pkg:npm/%40esbuild/linux-s390x@0.28.2",
+        "pkg:npm/%40esbuild/linux-x64@0.28.2",
+        "pkg:npm/%40esbuild/netbsd-arm64@0.28.2",
+        "pkg:npm/%40esbuild/netbsd-x64@0.28.2",
+        "pkg:npm/%40esbuild/openbsd-arm64@0.28.2",
+        "pkg:npm/%40esbuild/openbsd-x64@0.28.2",
+        "pkg:npm/%40esbuild/openharmony-arm64@0.28.2",
+        "pkg:npm/%40esbuild/sunos-x64@0.28.2",
+        "pkg:npm/%40esbuild/win32-arm64@0.28.2",
+        "pkg:npm/%40esbuild/win32-ia32@0.28.2",
+        "pkg:npm/%40esbuild/win32-x64@0.28.2"
+      ]
+    },
+    {
+      "ref": "pkg:npm/fsevents@2.3.3",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/mediabunny@1.50.3",
+      "dependsOn": [
+        "pkg:npm/%40types/dom-mediacapture-transform@0.1.11",
+        "pkg:npm/%40types/dom-webcodecs@0.1.13"
+      ]
+    },
+    {
+      "ref": "pkg:npm/require-from-string@2.0.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/saxes@6.0.0",
+      "dependsOn": [
+        "pkg:npm/xmlchars@2.2.0"
+      ]
+    },
+    {
+      "ref": "pkg:npm/svg-path-properties@1.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/three@0.187.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/tsx@4.23.12",
+      "dependsOn": [
+        "pkg:npm/esbuild@0.28.2",
+        "pkg:npm/fsevents@2.3.3"
+      ]
+    },
+    {
+      "ref": "pkg:npm/xmlchars@2.2.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/zod@4.6.7",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/zod-to-json-schema@3.25.2",
+      "dependsOn": []
+    }
+  ]
+}
