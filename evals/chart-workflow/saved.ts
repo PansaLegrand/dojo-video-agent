@@ -64,11 +64,27 @@ export async function readSavedChartTurn(root:string,id:string,turn:number){
  }
  return{trial,entry,fixture,result,before,document,oldGrade,grade,report,independentReview,originalHashes,finalHash,trace,previews};
 }
+/** Retain an existing immutable assessment across evaluator-utility fixes.
+ * Compare its JSON representation, and verify historical utility provenance
+ * against the recorded committed source instead of relabelling its origin. */
+export async function retainChartRegrade(file:string,report:Record<string,any>,sourceRoot=process.cwd()){
+ try{await fs.writeFile(file,JSON.stringify(report,null,2)+'\n',{flag:'wx',mode:0o600})}
+ catch(error:any){
+  if(error.code!=='EEXIST')throw error;
+  const old=JSON.parse(await fs.readFile(file,'utf8'));
+  assert(/^[a-f0-9]{40}$/.test(old.graderSourceCommit),'Existing regrade lacks a committed source identity');
+  const utility=execFileSync('git',['-C',sourceRoot,'show',`${old.graderSourceCommit}:evals/chart-workflow/saved.ts`]);
+  assert.equal(old.utilitySha256,fileHash(utility),'Existing regrade utility does not match its recorded committed source');
+  const {utilitySha256:_oldUtility,graderSourceCommit:_oldCommit,...oldAssessment}=old;
+  const {utilitySha256:_newUtility,graderSourceCommit:_newCommit,...newAssessment}=report;
+  assert.deepEqual(oldAssessment,JSON.parse(JSON.stringify(newAssessment)),'Existing immutable regrade differs from the current assessment');
+ }
+}
 export async function writeSavedChartRegrade(root:string,id:string,turn:number){
  assert.equal(execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim(),'','Commit the final evaluator before writing immutable regrades');
  const saved=await readSavedChartTurn(root,id,turn),graderFile='evals/chart-workflow/grade.ts',utilityFile='evals/chart-workflow/saved.ts';
  const report={version:'natural-chart-v2',trialId:id,turn,originalStatus:saved.entry.status,originalVersion:saved.oldGrade.version,originalHashes:saved.originalHashes,finalDocumentHash:saved.finalHash,graderSourceCommit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),graderSha256:fileHash(await fs.readFile(graderFile)),utilitySha256:fileHash(await fs.readFile(utilityFile)),settledAuditSha256:fileHash(await fs.readFile('evals/chart-workflow/settled-reading.ts')),rationale:'Accept whole-word singular thousand and plural thousands, as both ordinary prompts permit. The original title-and-units check changes; a stronger complete-chart-settled-reading-hold check audits every frame of the final two seconds, including line clips/paint/text. Original v1 reports and all other original checks, candidates, encoded outputs and visual reviewer criteria remain unchanged.',grade:saved.grade,export:{passed:true,originalMp4Sha256:saved.report.fileSha256,redecoded:true},independentVisualReview:saved.independentReview??'pending',qualified:saved.grade.passed&&saved.independentReview?.passed===true&&saved.independentReview.issues.length===0,providerRequests:0,limitations:'Recorded authoring trace binds image SHAs to validated owned JPEGs; provider request archives redact image bytes. Sampled independent review does not prove every animation frame.'};
  const file=path.join(root,id,'regrades',`natural-chart-v2-turn-${turn}.json`);await fs.mkdir(path.dirname(file),{recursive:true,mode:0o700});
- try{await fs.writeFile(file,JSON.stringify(report,null,2)+'\n',{flag:'wx',mode:0o600})}catch(error:any){if(error.code!=='EEXIST')throw error;const old=JSON.parse(await fs.readFile(file,'utf8'));assert.deepEqual(old.originalHashes,report.originalHashes);assert.equal(old.graderSha256,report.graderSha256);assert.equal(old.utilitySha256,report.utilitySha256);assert.equal(old.settledAuditSha256,report.settledAuditSha256);assert.deepEqual(old.grade,report.grade)}
+ await retainChartRegrade(file,report);
  return{...saved,regradeFile:file,regradeHash:fileHash(await fs.readFile(file))};
 }
