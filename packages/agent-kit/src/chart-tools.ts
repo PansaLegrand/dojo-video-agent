@@ -1,6 +1,7 @@
 import type { AgentTool } from "./catalog.js";
 import type { EditDraftRef } from "./draft-workspace.js";
 export type SharedChartPorts = {
+  requiresPreview?(edit: unknown, signal: AbortSignal): Promise<boolean>;
   prepare(
     input: unknown,
     edit: unknown | undefined,
@@ -22,6 +23,8 @@ export const SHARED_CHART_TOOL_NAMES = [
   "inspect_chart",
   "prepare_chart_update",
 ] as const;
+export const sharedChartPreviewGuide =
+  "Chart preview policy: creating a shared chart or changing its marks, line, geometry, scale or reveal requires an owned preview before finishing. In planning, first use plan_edit_stages with supported frozen outcomes and captionPairs:[] for graphics. In assembly review the exact candidate, request_project_preview({reviewed:true,...}), inspect the returned pixels, then propose_edit({reviewed:true,previewReport:{requestId,receiptHash,issues}}). A supplied draft is optional, but preview evidence is mandatory for these visual changes. Category/title text or text-color-only edits may still use direct review.";
 export const sharedChartAuthoringGuide =
   "For a bar-plus-line chart, use prepare_chart with one explicit data/domain/unit model; its shared geometry and stable keys keep marks and labels aligned. Plan complex visual work before assembly, then put every prepared command into the owned draft and inspect the actual preview. Do not redraw its line points or overlay a second chart macro. Plan supported outcome checks against the chosen chart item ID; do not invent pixel coordinates before preparation. Generated role IDs are itemId-bar-key, itemId-marker-key, itemId-label-key and itemId-value-key. The unit appears in itemId-domain as min – max (unit), not as a separate unit node; an optional title appears in itemId-title. After preparation inspect the actual roles/data and verify the rendered result against every requested fact. For follow-ups first inspect_chart: stable keys differ from editable display labels. Use prepare_chart_update for a requested key highlight or bar reveal retiming; it preserves existing labels, colors outside the highlighted marks, data, IDs, and unrelated edits. These tools prepare commands only. Pass draft when working on the current draft (including draft format changes), and append returned commands before review. Never replace an existing chart just to highlight one value or slow its entrance.";
 const text = { type: "string", minLength: 1, maxLength: 191 },

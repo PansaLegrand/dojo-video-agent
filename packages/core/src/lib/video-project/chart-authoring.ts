@@ -1,4 +1,5 @@
 import { z } from "zod/v3";
+import { completionCanonical } from "../../../../agent-kit/src/index";
 import {
   expandMacroNodeInput,
   barLineChartRoles,
@@ -757,4 +758,74 @@ export async function prepareNativeChartUpdate(
     commands,
     note: "Apply only these targeted commands to the existing chart. All label text/colors, values, static geometry, IDs and unrelated properties remain unchanged.",
   };
+}
+
+/** Classify visual chart changes from native document content, not model tool
+ * choices or declarations. Damaged role geometry still requires inspection. */
+export async function nativeChartRequiresPreview(
+  request: NativeAgentRequest,
+  edit: unknown,
+): Promise<boolean> {
+  if (request.authoring?.chartPreview !== "owned-v1") return false;
+  const before = parseVideoProjectDocument(request.document),
+    after = await currentDocument(request, edit);
+  const charts = (document: VideoProjectDocument) => {
+    const found = new Map<string, unknown>();
+    for (const item of document.items) {
+      const map = nodes(item.node);
+      for (const group of map.values()) {
+        if (!group.id.endsWith("-bars")) continue;
+        const prefix = group.id.slice(0, -5);
+        if (
+          !map.has(prefix + "-line-marks") &&
+          !map.has(prefix + "-line") &&
+          !map.has(prefix + "-domain")
+        )
+          continue;
+        const root = map.get(prefix) ?? map.get(item.node.id)!;
+        const value = structuredClone(root);
+        const strip = (node: ChartNode) => {
+          if (
+            node.type === "text" &&
+            (node.id === prefix + "-title" ||
+              node.id.startsWith(prefix + "-label-"))
+          ) {
+            delete node.text;
+            delete node.style.color;
+          }
+          node.children.forEach(strip);
+        };
+        strip(value);
+        found.set(item.id + "\0" + prefix, {
+          node: value,
+          trackId: item.trackId,
+        });
+      }
+    }
+    return found;
+  };
+  const previous = charts(before),
+    next = charts(after);
+  if (!previous.size && !next.size) return false;
+  if (completionCanonical(before.format) !== completionCanonical(after.format))
+    return true;
+  const fontAssets = (document: VideoProjectDocument) =>
+    Object.fromEntries(
+      Object.entries(document.assets).filter(
+        ([, asset]) => asset.type === "font",
+      ),
+    );
+  if (
+    completionCanonical(fontAssets(before)) !==
+    completionCanonical(fontAssets(after))
+  )
+    return true;
+  if (previous.size !== next.size) return true;
+  for (const [key, value] of previous)
+    if (
+      !next.has(key) ||
+      completionCanonical(value) !== completionCanonical(next.get(key))
+    )
+      return true;
+  return false;
 }

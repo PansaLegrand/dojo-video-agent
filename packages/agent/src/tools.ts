@@ -1,4 +1,4 @@
-import {prepareNativeChart,inspectNativeChart,prepareNativeChartUpdate} from "../../core/src/lib/video-project/chart-authoring";
+import {prepareNativeChart,inspectNativeChart,prepareNativeChartUpdate,nativeChartRequiresPreview} from "../../core/src/lib/video-project/chart-authoring";
 import { inspectNativeEditDraft } from "../../core/src/lib/video-project/draft-inspection";
 import { completeAuthoringObservation } from "../../core/src/lib/video-project/authoring-feedback";
 import { selectAgentKit, sourceRequirementValidation } from "./runtime-build";
@@ -114,6 +114,7 @@ export function createVideoToolset(
   const toolset = kit.createEditorToolset<NativeAgentResult>({
     ...(request.authoring?.draftWorkspace === "owned-v1" ? { draftWorkspace: { inspect: async (edit: unknown, query: import("../../agent-kit/src/index").EditDraftQuery, signal: AbortSignal) => inspectNativeEditDraft(request, options.stages ? await options.stages.resolvePreparedEdit(edit, signal) : edit, query) } } : {}),
     ...(request.authoring?.chartAuthoring === "shared-v1" ? {sharedCharts:{
+      ...(request.authoring?.chartPreview === "owned-v1" ? {requiresPreview:async(edit:unknown,_signal:AbortSignal)=>nativeChartRequiresPreview(request,edit)} : {}),
       prepare:async(input:unknown,edit:unknown,signal:AbortSignal)=>prepareNativeChart(request,input,edit===undefined?undefined:options.stages?await options.stages.resolvePreparedEdit(edit,signal):edit),
       inspect:async(input:unknown,edit:unknown,signal:AbortSignal)=>inspectNativeChart(request,input,edit===undefined?undefined:options.stages?await options.stages.resolvePreparedEdit(edit,signal):edit),
       update:async(input:unknown,edit:unknown,signal:AbortSignal)=>prepareNativeChartUpdate(request,input,edit===undefined?undefined:options.stages?await options.stages.resolvePreparedEdit(edit,signal):edit),

@@ -138,6 +138,7 @@ export const nativeAuthoringSchema = z
     visualReview: z.literal("sequence-v1").optional(),
   draftWorkspace: z.literal("owned-v1").optional(),
   chartAuthoring: z.literal("shared-v1").optional(),
+  chartPreview: z.literal("owned-v1").optional(),
   authoringGuide: z.literal("complete-v1").optional(),
   repairContext: z.enum(["bounded-v1", "bounded-v2"]).optional(),
   threeAssetIds: z.literal("scene-v1").optional(),
@@ -162,7 +163,8 @@ export const nativeAuthoringSchema = z
       .strict()
       .optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((value,ctx)=>{if(value.chartPreview && value.chartAuthoring!=="shared-v1")ctx.addIssue({code:"custom",path:["chartPreview"],message:"Owned chart previews require shared chart authoring."});});
 export type NativeAuthoring = z.infer<typeof nativeAuthoringSchema>;
 
 export type NativeAffectedRange = {

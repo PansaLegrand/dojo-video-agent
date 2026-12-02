@@ -723,6 +723,8 @@ export function createEditorToolset<T>(input: {
             throw new Error(
               "The first valid requirements are frozen. Repair the edit instead of weakening or replacing the checklist.",
             );
+          if (phase !== "assemble" && input.sharedCharts?.requiresPreview && await input.sharedCharts.requiresPreview(edit, signal))
+            throw new Error("This visual chart edit needs an owned preview. Call plan_edit_stages with the same frozen requirements (captionPairs:[] for graphics), then review and preview the candidate in assembly before finalizing. No edit was applied.");
           if (previewRepair && value.previewRepair !== undefined) {
             if (!stages?.claimPreviewRepair)
               throw new Error(
@@ -1255,6 +1257,10 @@ export function createEditorToolset<T>(input: {
               ? "propose_edit saved and applied nothing. Call review_edit with {requirements:[supported concrete checks],edit:{outcome:'proposal',summary,commands:[the full intended commands]}}. After success send that exact edit to propose_edit. Do not replace your rejected command list with commands:[]."
               : "Run review_edit successfully for these exact commands before propose_edit. Do not omit or weaken requirements.",
           );
+        if (input.sharedCharts?.requiresPreview && await input.sharedCharts.requiresPreview(args, signal)) {
+          if (!previewRepair || !previewReport || !state.successfulReviewRef)
+            throw new Error("This visual chart edit requires its owned previewReport before finalization. In planning use plan_edit_stages first; in assembly request_project_preview({reviewed:true,...}), inspect its pixels, then propose the exact reviewed edit with previewReport. No edit was applied.");
+        }
         if (previewRepair && (state.previewRepair || previewReport)) {
           if (!previewReport || !state.successfulReviewRef)
             throw new Error(
