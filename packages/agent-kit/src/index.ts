@@ -28,3 +28,5 @@ export * from "./preview-repair.js";
 export * from "./draft-workspace.js";
 
 export { assertFreshDraftInvocation } from "./draft-invocation.js";
+
+export {sharedChartAuthoringGuide,SHARED_CHART_TOOL_NAMES,type SharedChartPorts} from "./chart-tools.js";

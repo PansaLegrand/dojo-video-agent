@@ -1,3 +1,4 @@
+import {chartTools,SHARED_CHART_TOOL_NAMES,type SharedChartPorts} from "./chart-tools.js";
 import { attachEditDraftWorkspace, type EditDraftPorts } from "./draft-workspace.js";
 import {
   previewInspectionSchema,
@@ -298,6 +299,7 @@ export function createEditorToolset<T>(input: {
   previewSnapshotHash?: string;
   initialCompletionState?: CompletionState;
   draftWorkspace?: EditDraftPorts;
+  sharedCharts?: SharedChartPorts;
 }) {
   const { ports } = input;
   const completion = usesCompletionPreflight(input.profile);
@@ -1368,6 +1370,7 @@ export function createEditorToolset<T>(input: {
         invalidateReview: () => { if (state) { delete state.successfulReceipt; delete state.successfulReviewRef; delete state.successfulEdit; } },
         repairClaimed: () => !!state?.previewRepair }) : undefined;
   if (draftWorkspace) tools = draftWorkspace.tools;
+  if (input.sharedCharts && phase !== "caption_batch") tools.push(...chartTools<T>(input.sharedCharts,!!draftWorkspace,draftWorkspace?.resolveEditDraft));
   if (new Set(tools.map((tool) => tool.name)).size !== tools.length)
     throw new Error("Tool names must be unique.");
   if (phaseScoped)
@@ -1393,6 +1396,7 @@ export function createEditorToolset<T>(input: {
   }
   const inventory = buildAgentInventory({ profile: input.profile, tools, skills });
   if (draftWorkspace) inventory.tools = inventory.tools.map(tool => ["create_edit_draft","patch_edit_draft","inspect_edit_draft"].includes(tool.name) ? {...tool,owner:"portable" as const} : tool);
+  if(input.sharedCharts) inventory.tools=inventory.tools.map(tool=>(SHARED_CHART_TOOL_NAMES as readonly string[]).includes(tool.name)?{...tool,owner:"portable" as const}:tool);
   return {
     tools,
     skills,

@@ -13,6 +13,7 @@ import {
   usesCompactReviewedProposals,
   ownedDraftAuthoringGuide,
   ownedDraftPlanningGuide,
+  sharedChartAuthoringGuide,
   type PreviewRepairEvidence,
   type EditorStagePorts,
   type AgentProfile,
@@ -143,7 +144,7 @@ export async function runAgent(input: {
       toolNames: tools.map((tool) => tool.name),
       skills: toolset.skills,
       phase: input.stages?.phase,
-    }) + (tools.some(tool => tool.name === "create_edit_draft") ? "\n\n" + ownedDraftAuthoringGuide : request.authoring?.draftWorkspace === "owned-v1" && (input.stages?.phase ?? "planning") === "planning" ? "\n\n" + ownedDraftPlanningGuide : "") +
+    }) + (request.authoring?.chartAuthoring === "shared-v1" ? "\n\n" + sharedChartAuthoringGuide : "") + (tools.some(tool => tool.name === "create_edit_draft") ? "\n\n" + ownedDraftAuthoringGuide : request.authoring?.draftWorkspace === "owned-v1" && (input.stages?.phase ?? "planning") === "planning" ? "\n\n" + ownedDraftPlanningGuide : "") +
     (usesPagedReaders(input.profile ?? "local-editor-v1")
       ? "\n\nFor an explicitly edited montage declared by asset_sequence, an appended ending follows the complete edited non-ending content, including retained unrelated items. Set final composition duration to the ending end. For other ending requests preserve the original full timeline basis."
       : "");

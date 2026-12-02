@@ -1,3 +1,4 @@
+import {prepareNativeChart,inspectNativeChart,prepareNativeChartUpdate} from "../../core/src/lib/video-project/chart-authoring";
 import { inspectNativeEditDraft } from "../../core/src/lib/video-project/draft-inspection";
 import { completeAuthoringObservation } from "../../core/src/lib/video-project/authoring-feedback";
 import { selectAgentKit, sourceRequirementValidation } from "./runtime-build";
@@ -61,6 +62,7 @@ export type AgentTool = Omit<KitTool<NativeAgentResult>, "execute"> &
     "execute" | "replaySafe" | "compactionSafe"
   >;
 export const replaySafeNativeToolNames = [
+  "prepare_chart", "inspect_chart", "prepare_chart_update",
   "create_edit_draft", "patch_edit_draft", "inspect_edit_draft",
   "inspect_project",
   "read_skill",
@@ -111,6 +113,11 @@ export function createVideoToolset(
   const validateSourceRequirements = sourceRequirementValidation(options.profile, options.agentKitVersion);
   const toolset = kit.createEditorToolset<NativeAgentResult>({
     ...(request.authoring?.draftWorkspace === "owned-v1" ? { draftWorkspace: { inspect: async (edit: unknown, query: import("../../agent-kit/src/index").EditDraftQuery, signal: AbortSignal) => inspectNativeEditDraft(request, options.stages ? await options.stages.resolvePreparedEdit(edit, signal) : edit, query) } } : {}),
+    ...(request.authoring?.chartAuthoring === "shared-v1" ? {sharedCharts:{
+      prepare:async(input:unknown,edit:unknown,signal:AbortSignal)=>prepareNativeChart(request,input,edit===undefined?undefined:options.stages?await options.stages.resolvePreparedEdit(edit,signal):edit),
+      inspect:async(input:unknown,edit:unknown,signal:AbortSignal)=>inspectNativeChart(request,input,edit===undefined?undefined:options.stages?await options.stages.resolvePreparedEdit(edit,signal):edit),
+      update:async(input:unknown,edit:unknown,signal:AbortSignal)=>prepareNativeChartUpdate(request,input,edit===undefined?undefined:options.stages?await options.stages.resolvePreparedEdit(edit,signal):edit),
+    }} : {}),
     skills,
     profile: options.profile ?? "local-editor-v1",
     snapshotHash: request.baseHash,

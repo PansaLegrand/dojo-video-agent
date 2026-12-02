@@ -649,6 +649,7 @@ export function attachEditDraftWorkspace<T>(input: {
   });
   return {
     tools,
+    resolveEditDraft: (ref: EditDraftRef) => { workspace.assertRef(ref); return workspace.edit(); },
     restoreDraftWorkspace: async (messages: readonly unknown[]) => {
       const next = new Workspace(input.snapshotHash);
       const projected = await restore(messages, next);

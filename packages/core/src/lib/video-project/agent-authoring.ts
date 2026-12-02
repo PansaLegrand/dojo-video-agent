@@ -137,6 +137,7 @@ export const nativeAuthoringSchema = z
   .object({
     visualReview: z.literal("sequence-v1").optional(),
   draftWorkspace: z.literal("owned-v1").optional(),
+  chartAuthoring: z.literal("shared-v1").optional(),
   authoringGuide: z.literal("complete-v1").optional(),
   repairContext: z.enum(["bounded-v1", "bounded-v2"]).optional(),
   threeAssetIds: z.literal("scene-v1").optional(),
