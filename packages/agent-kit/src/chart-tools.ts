@@ -144,7 +144,7 @@ export function chartTools<T>(
             highlightColor: {
               ...color,
               description:
-                "Opaque numeric hex/rgb/hsl accent. Must contrast with the connecting line and chart background and differ visibly from the current mark. Omit for a contrast-checked palette choice. Named/translucent paints require explicit normalization.",
+                "Opaque numeric hex/rgb/hsl accent. Must contrast with the connecting line and chart background and differ visibly from the current mark. Omit for a contrast-checked palette choice. Named paints may use equivalent numeric notation. Translucent or layered paint is unsupported by the checked choice; preserve it and use explicit reviewed native styling.",
             },
             barRevealFrames: frame,
           },

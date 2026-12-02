@@ -372,7 +372,7 @@ it("compares actual numeric highlight colors and rejects invisible or equivalent
         highlightKey: "w3",
         highlightColor,
       }),
-    ).rejects.toThrow(/indistinct|opaque numeric/);
+    ).rejects.toThrow(/indistinct|opaque numeric|translucent/);
   const prepared = await prepareNativeChartUpdate(await request(base), {
     itemId: "signups",
     highlightKey: "w3",
@@ -460,7 +460,7 @@ it("preserves manual animation authority instead of guessing when highlight or r
       itemId: "signups",
       highlightKey: "w3",
     }),
-  ).resolves.toHaveProperty("commands");
+  ).rejects.toThrow(/compositing|opacity/);
   const bar = all(base.items[0].node).find((n) => n.id === "signups-bar-w3");
   const fill = {
     kind: "keyframes",
@@ -754,7 +754,7 @@ it("rejects explicit highlights that blend into the line/background or use unsup
         highlightKey: "w3",
         highlightColor,
       }),
-    ).rejects.toThrow(/indistinct|opaque numeric/);
+    ).rejects.toThrow(/indistinct|opaque numeric|translucent/);
   for (const [nodeId, path, value] of [
     ["signups-line", ["style", "stroke"], "orange"],
     ["signups", ["style", "backgroundColor"], "rgba(250,240,230,.5)"],
@@ -772,7 +772,7 @@ it("rejects explicit highlights that blend into the line/background or use unsup
         itemId: "signups",
         highlightKey: "w3",
       }),
-    ).rejects.toThrow(/opaque numeric/);
+    ).rejects.toThrow(/opaque numeric|translucent/);
     await expect(
       prepareNativeChartUpdate(await request(altered), {
         itemId: "signups",
@@ -780,4 +780,164 @@ it("rejects explicit highlights that blend into the line/background or use unsup
       }),
     ).resolves.toHaveProperty("commands");
   }
+});
+
+it("preserves layered ancestor backgrounds/opacity rather than claiming root-only highlight contrast", async () => {
+  const r = await request(),
+    base = await compile(
+      r,
+      (
+        await prepareNativeChart(r, {
+          ...input,
+          palette: { background: "#f4efe5", bars: "#297565", line: "#d86b45" },
+        })
+      ).commands,
+    );
+  for (const [nodeId, path, value] of [
+    ["signups-bars", ["style", "backgroundColor"], "#000000"],
+    ["signups-line-marks", ["style", "backgroundColor"], "#000000"],
+    ["signups", ["style", "opacity"], 0.5],
+    ["signups-bars", ["style", "opacity"], 0.5],
+    ["signups-line-marks", ["style", "blendMode"], "multiply"],
+    [
+      "signups-bars",
+      ["animations"],
+      [
+        {
+          kind: "keyframes",
+          property: "backgroundColor",
+          frames: [
+            { frame: 0, value: "#000000" },
+            { frame: 30, value: "#ffffff" },
+          ],
+        },
+      ],
+    ],
+  ] as Array<[string, string[], any]>) {
+    const doc = executeVideoProjectCommands(base, [
+        {
+          type: "set",
+          target: { kind: "node", itemId: "signups", nodeId },
+          path,
+          value,
+        },
+      ]).document,
+      saved = structuredClone(doc);
+    await expect(
+      prepareNativeChartUpdate(await request(doc), {
+        itemId: "signups",
+        highlightKey: "w3",
+      }),
+    ).rejects.toThrow(/background|opacity|compositing/);
+    expect(doc).toEqual(saved);
+    await expect(
+      prepareNativeChartUpdate(await request(doc), {
+        itemId: "signups",
+        barRevealFrames: 60,
+      }),
+    ).resolves.toHaveProperty("commands");
+  }
+  const bars = all(base.items[0].node).find((n) => n.id === "signups-bars");
+  const wrapped = executeVideoProjectCommands(base, [
+    { type: "removeNode", itemId: "signups", nodeId: "signups-bars" },
+    {
+      type: "addNode",
+      itemId: "signups",
+      parentNodeId: "signups",
+      node: {
+        id: "manual-wrapper",
+        type: "div",
+        style: {
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: 960,
+          height: 540,
+          opacity: 0.5,
+        },
+        children: [bars],
+      },
+    },
+  ] as any).document;
+  await expect(
+    prepareNativeChartUpdate(await request(wrapped), {
+      itemId: "signups",
+      highlightKey: "w3",
+    }),
+  ).rejects.toThrow(/ancestor|wrappers/);
+});
+it("highlight-only edits preserve animation on a mark they do not change", async () => {
+  const r = await request(),
+    base = await compile(r, (await prepareNativeChart(r, input)).commands);
+  const fill = {
+    kind: "keyframes",
+    property: "fill",
+    frames: [
+      { frame: 0, value: "#224466" },
+      { frame: 30, value: "#446688" },
+    ],
+  };
+  const nonzero = executeVideoProjectCommands(base, [
+    {
+      type: "set",
+      target: { kind: "node", itemId: "signups", nodeId: "signups-marker-w3" },
+      path: ["animations"],
+      value: [fill],
+    },
+  ] as any).document;
+  const update = await prepareNativeChartUpdate(await request(nonzero), {
+    itemId: "signups",
+    highlightKey: "w3",
+  });
+  expect(update.commands).toHaveLength(1);
+  expect((update.commands[0] as any).target.nodeId).toBe("signups-bar-w3");
+  const after = executeVideoProjectCommands(nonzero, update.commands).document;
+  expect(
+    all(after.items[0].node).find((n) => n.id === "signups-marker-w3"),
+  ).toEqual(
+    all(nonzero.items[0].node).find((n) => n.id === "signups-marker-w3"),
+  );
+  await expect(
+    prepareNativeChartUpdate(await request(nonzero), {
+      itemId: "signups",
+      barRevealFrames: 60,
+    }),
+  ).rejects.toThrow(/phase of a manual/);
+});
+
+it("allows neutral ancestor compositing while preserving its explicit manual values", async () => {
+  const r = await request(),
+    base = await compile(r, (await prepareNativeChart(r, input)).commands);
+  const doc = executeVideoProjectCommands(base, [
+    {
+      type: "set",
+      target: { kind: "node", itemId: "signups", nodeId: "signups-bars" },
+      path: ["style", "backgroundColor"],
+      value: "transparent",
+    },
+    {
+      type: "set",
+      target: { kind: "node", itemId: "signups", nodeId: "signups" },
+      path: ["style", "blendMode"],
+      value: "source-over",
+    },
+    {
+      type: "set",
+      target: { kind: "node", itemId: "signups", nodeId: "signups-line-marks" },
+      path: ["style", "opacity"],
+      value: 1,
+    },
+  ]).document;
+  const result = await prepareNativeChartUpdate(await request(doc), {
+    itemId: "signups",
+    highlightKey: "w3",
+  });
+  expect(result.commands).toHaveLength(1);
+  expect((result.commands[0] as any).target.nodeId).toBe("signups-bar-w3");
+  const after = executeVideoProjectCommands(doc, result.commands).document;
+  for (const id of ["signups-bars", "signups-line-marks"])
+    expect(all(after.items[0].node).find((n) => n.id === id).style).toEqual(
+      all(doc.items[0].node).find((n) => n.id === id).style,
+    );
+  expect(after.items[0].node.style!.blendMode).toBe("source-over");
 });

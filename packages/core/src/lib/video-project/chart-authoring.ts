@@ -241,9 +241,13 @@ const highlightPolicy = {
 type OpaqueRgb = { red: number; green: number; blue: number; alpha: number };
 function opaquePaint(value: unknown, role: string): OpaqueRgb {
   const parsed = rgba(value);
-  if (!parsed || parsed.alpha !== 1)
+  if (!parsed)
     throw Error(
-      `Chart highlight needs an opaque numeric ${role} color. Normalize named/translucent paints with explicit native hex/rgb/hsl edits first; timing-only updates remain available.`,
+      `Chart highlight needs an opaque numeric ${role} color. A named paint may be expressed in equivalent hex/rgb/hsl notation without changing its appearance; otherwise use explicit reviewed native styling. Timing-only updates remain available.`,
+    );
+  if (parsed.alpha !== 1)
+    throw Error(
+      `Checked chart highlight does not support a translucent ${role} paint. Preserve its alpha; do not make manual paint opaque just to use this helper. Use explicit reviewed native styling instead. Timing-only updates remain available.`,
     );
   return parsed;
 }
@@ -587,6 +591,70 @@ function recognized(document: VideoProjectDocument, itemId: string) {
     domain: domain.text,
   };
 }
+/** Only the registered chart's ordinary opaque ancestor stack is covered by
+ * the static paint calculation. Richer layering is preserved, never flattened. */
+function assertHighlightPaintContext(
+  chart: ReturnType<typeof recognized>,
+  changed: ChartNode,
+) {
+  const bars = chart.map.get(chart.roles.bars)!;
+  const line = chart.map.get(chart.roles.line)!;
+  if (
+    !chart.root.children.includes(bars) ||
+    !chart.root.children.includes(chart.lineMarks) ||
+    !chart.lineMarks.children.includes(line)
+  )
+    throw Error(
+      "Checked highlight requires the original chart ancestor structure. Preserve custom wrappers and use explicit reviewed native styling instead.",
+    );
+  for (const row of chart.rows)
+    if (
+      !bars.children.includes(row.bar) ||
+      !chart.lineMarks.children.includes(row.marker)
+    )
+      throw Error(
+        "Checked highlight cannot infer paint through custom mark wrappers. Preserve them and use explicit reviewed native styling.",
+      );
+  for (const group of [chart.root, bars, chart.lineMarks])
+    if (
+      group.animations.some((animation) =>
+        ["background", "backgroundColor"].includes(animation.property),
+      )
+    )
+      throw Error(
+        "Checked highlight does not infer animated ancestor backgrounds. Preserve that paint animation and use explicit reviewed native styling.",
+      );
+  for (const group of [bars, chart.lineMarks]) {
+    const paint = group.style.background ?? group.style.backgroundColor;
+    const parsed =
+      typeof paint === "string" ? parseColorValue(paint) : undefined;
+    const transparent =
+      (parsed?.kind === "named" && parsed.name === "transparent") ||
+      (parsed?.kind === "rgba" && parsed.alpha === 0);
+    if (paint !== undefined && !transparent)
+      throw Error(
+        "Checked highlight does not support extra bar/line-group background paint. Preserve the manual background and use explicit reviewed native styling; timing-only updates remain available.",
+      );
+  }
+  for (const node of [chart.root, bars, chart.lineMarks, line, changed]) {
+    if (
+      (node.style.opacity !== undefined && node.style.opacity !== 1) ||
+      node.animations.some((animation) => animation.property === "opacity") ||
+      (node.style.blendMode !== undefined &&
+        node.style.blendMode !== "source-over") ||
+      (node.style.filter !== undefined && node.style.filter !== "none") ||
+      (node.style.backdropFilter !== undefined &&
+        node.style.backdropFilter !== "none") ||
+      node.clip ||
+      node.mask ||
+      node.effect
+    )
+      throw Error(
+        "Checked highlight cannot infer effective paint through opacity, blending, filters, clipping or masks on its mark/ancestors. Preserve that compositing and use explicit reviewed native styling; timing-only updates remain available.",
+      );
+  }
+}
+
 async function descriptor(
   request: NativeAgentRequest,
   document: VideoProjectDocument,
@@ -753,14 +821,12 @@ export async function prepareNativeChartUpdate(
         "Unknown chart key. Inspect current stable keys: " +
           chart.rows.map((r) => r.key).join(", "),
       );
-    if (
-      [row.bar, row.marker].some((mark) =>
-        mark.animations.some((a) => a.property === "fill"),
-      )
-    )
+    const changedMark = row.value === 0 ? row.marker : row.bar;
+    if (changedMark.animations.some((a) => a.property === "fill"))
       throw Error(
         "The selected chart mark has an animated fill. Use an explicit native edit to preserve or revise that manual animation.",
       );
+    assertHighlightPaintContext(chart, changedMark);
     const line = chart.map.get(chart.roles.line)!;
     if (
       line.animations.some((animation) => animation.property === "stroke") ||
@@ -807,7 +873,7 @@ export async function prepareNativeChartUpdate(
       ),
       policy: highlightPolicy,
       coverage:
-        "Opaque static paint separation only; verify actual opacity, effects and motion in the owned preview. Not an accessibility certificate.",
+        "Opaque registered-chart paint separation only; other overlays, effects and motion still require the owned preview. Not an accessibility certificate.",
     };
   }
   if (p.barRevealFrames !== undefined) {
