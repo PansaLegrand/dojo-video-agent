@@ -82,3 +82,13 @@ it('distinguishes data bars from taller decorative column lanes using the shared
  const lanes=chartBrief.values.map((_,i)=>({id:'lane-'+i,type:'shape' as const,shape:{kind:'rect' as const},style:{position:'absolute' as const,left:190+i*170-55,top:100,width:110,height:280,fill:'#18283a'},from:0,animations:[],children:[]}));
  children.unshift(...lanes);const observed=observeChart(d,chartBrief);expect(observed.passed).toBe(true);expect(observed.barIds).toEqual(['test-bar-0','test-bar-1','test-bar-2','test-bar-3']);
 });
+
+it('accepts the whole owned contact-sheet JPEG hash and rejects an old preview or unrelated image',()=>{
+ const f=chartFixture(1),d=independentChart();const oldHash='b'.repeat(64),sheetHash='a'.repeat(64);
+ // The preview host validates the receipt before invoking this oracle. A contact
+ // sheet is one encoded frame with tile metadata, not a separate image array.
+ const previews=[{receipt:{coverage:'requested-frames-only',frames:[{sha256:oldHash}]}},{receipt:{coverage:'sampled-interval-strip',frames:[{sha256:sheetHash,contactSheet:{version:1,unit:'timeline-frames',columns:2,rows:2,everyNthFrame:20,tiles:[{position:0},{position:20},{position:40},{position:60}]}}]}}];
+ const trace=[{calls:[{name:'propose_edit'}],imageParts:1,imageHashes:[sheetHash]}];
+ expect(gradeChartTurn({brief:chartBrief,turn:1,before:f.document,after:d,previews,trace}).passed).toBe(true);
+ trace[0].imageHashes=[oldHash,'c'.repeat(64)];expect(gradeChartTurn({brief:chartBrief,turn:1,before:f.document,after:d,previews,trace}).passed).toBe(false);
+});
