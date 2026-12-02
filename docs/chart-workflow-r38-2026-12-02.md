@@ -94,8 +94,8 @@ review, single-repair, second-preview and guarded Apply semantics remain intact.
 ## Verification and retained artifacts
 
 Final source gates passed: agent **1,369 tests and build** before evaluator-only
-changes; web **6,029 passed / 475 skipped**; worker **165 tests**, a final **19-test
-staged subset** and build. Provenance checks passed **7 tests**, covering
+changes; web **6,029 passed / 475 skipped**; worker full build passed (final staged
+suite: **165 passed / 19 infrastructure skips**). **Seven provenance checks** passed, covering
 **54 retained archives** and two disclosed historical source limitations.
 Evaluator follow-up passed **40 focused tests**, full TypeScript, workflow
 qualification types and **18/18 reference cases**, followed by the focused
