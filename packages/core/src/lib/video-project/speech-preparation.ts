@@ -444,6 +444,7 @@ export async function projectSpeechPreparation(
  * belongs to this recomputed preparation; the projected document stays private. */
 export function speechPreparationCaptionContext(
   projected: Awaited<ReturnType<typeof projectSpeechPreparation>>,
+  options: { speechContext?: "retained-neighbors-v1" } = {},
 ) {
   const checked = (raw: unknown) => {
     const manifest = projected.preparation.manifests.find((m) => same(m, raw));
@@ -453,9 +454,151 @@ export function speechPreparationCaptionContext(
       );
     return manifest;
   };
+  const contextFor = (raw: unknown, batchId: string) => {
+    if (options.speechContext !== "retained-neighbors-v1") return undefined;
+    const manifest = checked(raw),
+      batch = manifest.batches.find((row) => row.id === batchId);
+    if (!batch)
+      throw Error("Choose a batch from this exact post-cut manifest.");
+    const fragment = projected.preparation.fragments.find(
+      (row) =>
+        row.sourceItemId === manifest.settings.sourceItemId &&
+        row.evidenceId === manifest.settings.evidenceId &&
+        row.originalItemId === manifest.settings.originalItemId &&
+        row.translatedItemId === manifest.settings.translatedItemId,
+    );
+    if (!fragment)
+      throw Error(
+        "Retained context requires the current host-proven speech fragment.",
+      );
+    const family = new Set(
+      projected.preparation.fragments
+        .filter(
+          (row) =>
+            row.rootSourceItemId === fragment.rootSourceItemId &&
+            row.evidenceId === fragment.evidenceId,
+        )
+        .map((row) => row.sourceItemId),
+    );
+    const sequence: Array<{
+      sourceItemId: string;
+      cueIndex: number;
+      text: string;
+      manifestHash: string;
+    }> = [];
+    for (const neighborManifest of projected.preparation.manifests.filter(
+      (row) =>
+        family.has(row.settings.sourceItemId) &&
+        row.settings.evidenceId === fragment.evidenceId,
+    )) {
+      const source = prepareCaptionPairSource(
+        projected.document,
+        neighborManifest.settings,
+        neighborManifest.sourceCoverage
+          ? { sourceCoverage: neighborManifest.sourceCoverage }
+          : {},
+      );
+      source.cues.forEach((cue, cueIndex) =>
+        sequence.push({
+          sourceItemId: neighborManifest.settings.sourceItemId,
+          cueIndex,
+          text: cue.text,
+          manifestHash: neighborManifest.manifestHash,
+        }),
+      );
+    }
+    const start = sequence.findIndex(
+      (row) =>
+        row.manifestHash === manifest.manifestHash &&
+        row.cueIndex === batch.offset,
+    );
+    if (
+      start < 0 ||
+      sequence
+        .slice(start, start + batch.count)
+        .some((row) => row.manifestHash !== manifest.manifestHash)
+    )
+      throw Error(
+        "Active speech batch does not match the retained host cue sequence.",
+      );
+    const end = start + batch.count,
+      availableBefore = start,
+      availableAfter = sequence.length - end;
+    const before = sequence.slice(Math.max(0, start - 2), start),
+      after = sequence.slice(end, end + 2);
+    type Neighbor = {
+      sourceItemId: string;
+      cueIndex: number;
+      distance: number;
+      text: string;
+    };
+    const beforeRows: Neighbor[] = [],
+      afterRows: Neighbor[] = [];
+    const make = (left: Neighbor[], right: Neighbor[]) => ({
+      version: 1 as const,
+      kind: "retained-neighbors" as const,
+      instruction:
+        "Original-language context only, not translation targets. Use these retained neighbors to understand the sentence; translate only the active batch's cue IDs and wording. Never add neighbor text to the saved translations.",
+      preparationHash: projected.preparation.preparationHash,
+      rootSourceItemId: fragment.rootSourceItemId,
+      evidenceId: fragment.evidenceId,
+      language: manifest.settings.originalLanguage,
+      before: left,
+      after: right,
+      coverage: {
+        scope: "nearest-retained-neighbors-only" as const,
+        maxNeighborsPerSide: 2,
+        maxBytes: 4096,
+        availableBefore,
+        availableAfter,
+        returnedBefore: left.length,
+        returnedAfter: right.length,
+        omittedByWindow:
+          availableBefore + availableAfter - before.length - after.length,
+        omittedByBytes:
+          before.length + after.length - left.length - right.length,
+        omittedBeforeByBytes: before.length - left.length,
+        omittedAfterByBytes: after.length - right.length,
+        truncated:
+          availableBefore + availableAfter > left.length + right.length,
+      },
+    });
+    // Prefer the nearest cue on each side; include whole cues or explicitly omit
+    // them. No UTF-8/text truncation and no active cue IDs in context-only rows.
+    for (let distance = 0; distance < 2; distance++)
+      for (const side of ["before", "after"] as const) {
+        const row =
+          side === "before"
+            ? before[before.length - 1 - distance]
+            : after[distance];
+        if (!row) continue;
+        const neighbor = {
+          sourceItemId: row.sourceItemId,
+          cueIndex: row.cueIndex,
+          distance: distance + 1,
+          text: row.text,
+        };
+        const left = side === "before" ? [neighbor, ...beforeRows] : beforeRows;
+        const right = side === "after" ? [...afterRows, neighbor] : afterRows;
+        if (
+          new TextEncoder().encode(JSON.stringify(make(left, right)))
+            .byteLength <= 4096
+        ) {
+          if (side === "before") beforeRows.unshift(neighbor);
+          else afterRows.push(neighbor);
+        }
+      }
+    const context = make(beforeRows, afterRows);
+    if (new TextEncoder().encode(JSON.stringify(context)).byteLength > 4096)
+      throw Error(
+        "Retained speech context metadata exceeds its bounded payload.",
+      );
+    return context;
+  };
   return {
     document: projected.document,
     manifests: projected.preparation.manifests,
+    sourceContext: contextFor,
     prepareBatch: (raw: unknown, batchId: string, translations: unknown) =>
       prepareCaptionTranslationBatch(
         projected.document,
@@ -506,6 +649,9 @@ export function speechPreparationCaptionContext(
               ? batch.offset + batch.count
               : null,
         },
+        ...(options.speechContext === "retained-neighbors-v1"
+          ? { sourceContext: contextFor(manifest, batchId) }
+          : {}),
       };
     },
   };

@@ -30,7 +30,7 @@ export function withNativeSpeechStagePorts<T extends StageNativeResult>(
         if (!same(projected.preparation, preparation))
           throw Error('Saved speech preparation no longer reproduces its exact source-word prefix and cue manifests.');
         frozen = preparation;
-        active = speechPreparationCaptionContext(projected);
+        active = speechPreparationCaptionContext(projected, {speechContext:request.authoring?.speechContext});
       },
     },
     createManifest: async (pair, batchSize) => {
@@ -46,6 +46,7 @@ export function withNativeSpeechStagePorts<T extends StageNativeResult>(
     batchContext: (manifest, batchId) => ({...base.batchContext(manifest, batchId) as object,
       ...(active ? { sourcePreparationHash: frozen!.preparationHash, candidateHash: manifest.snapshotHash,
         instruction: 'Read this exact post-cut batch. Its source-word cleanup is already frozen; translate these host cues only, preserving each cue fact. Never reuse pre-cut cue IDs/text or cut the source again.' } : {}),
+      ...(active && request.authoring?.speechContext === 'retained-neighbors-v1' ? {sourceContext:active.sourceContext(manifest,batchId)} : {}),
     }),
     readCues: async (raw, options) => {
       if (!active || !options) return base.readCues(raw, options);
@@ -75,7 +76,8 @@ export function withNativeSpeechStagePorts<T extends StageNativeResult>(
         preparationHash:frozen!.preparationHash,manifestHash:manifest.manifestHash,sourceHash:manifest.sourceHash,
         source:{sourceItemId:query.sourceItemId,evidenceId:query.evidenceId,cueRange:options.cueRange},
         cues,coverage:{scope:'active-caption-batch',total:packet.cues.length,sourceTotalCues:manifest.totalCues,
-          offset,returned:cues.length,complete:nextCursor===null,nextCursor}};
+          offset,returned:cues.length,complete:nextCursor===null,nextCursor},
+        ...(request.authoring?.speechContext === 'retained-neighbors-v1' ? {sourceContext:packet.sourceContext} : {})};
     },
   };
 }

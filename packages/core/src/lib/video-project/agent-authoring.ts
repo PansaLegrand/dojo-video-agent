@@ -140,6 +140,7 @@ export const nativeAuthoringSchema = z
   chartAuthoring: z.literal("shared-v1").optional(),
   chartPreview: z.literal("owned-v1").optional(),
   speechAuthoring: z.literal("source-plan-v1").optional(),
+  speechContext: z.literal("retained-neighbors-v1").optional(),
   speechPreview: z.literal("owned-v1").optional(),
   authoringGuide: z.literal("complete-v1").optional(),
   repairContext: z.enum(["bounded-v1", "bounded-v2"]).optional(),
@@ -170,6 +171,7 @@ export const nativeAuthoringSchema = z
     if(value.chartPreview && value.chartAuthoring!=="shared-v1")ctx.addIssue({code:"custom",path:["chartPreview"],message:"Owned chart previews require shared chart authoring."});
     if(value.speechAuthoring && (value.draftWorkspace!=="owned-v1" || value.speechCompletion!=="source-fragments-v1"))ctx.addIssue({code:"custom",path:["speechAuthoring"],message:"Speech preparation requires owned drafts and source-fragment completion."});
     if(value.speechPreview && value.speechAuthoring!=="source-plan-v1")ctx.addIssue({code:"custom",path:["speechPreview"],message:"Owned speech previews require source-plan speech authoring."});
+    if(value.speechContext && value.speechAuthoring!=="source-plan-v1")ctx.addIssue({code:"custom",path:["speechContext"],message:"Retained speech context requires source-plan speech authoring."});
   });
 export type NativeAuthoring = z.infer<typeof nativeAuthoringSchema>;
 
