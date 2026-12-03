@@ -58,6 +58,7 @@ import { assertNativeTextLineLimits } from "./agent-text-layout";
 import {
   NATIVE_AGENT_HOST_ONLY_OPERATIONS,
   nativeAgentModelResultSchema,
+  nativeAgentSourcePlanModelResultSchema,
   nativeAgentPropertySchema,
   nativeGraphicSchema,
 } from "./agent-schema";
@@ -302,12 +303,14 @@ export async function compileNativeAgentResult(
   } catch (cause) {
     throw nativeAgentDiagnosticError(cause, { json: true });
   }
-  const checked = nativeAgentModelResultSchema.safeParse(rawOutput);
+  const parser =
+    request.authoring?.speechAuthoring === "source-plan-v1"
+      ? nativeAgentSourcePlanModelResultSchema
+      : nativeAgentModelResultSchema;
+  const checked = parser.safeParse(rawOutput);
   if (!checked.success)
     throw nativeAgentDiagnosticError(checked.error, { modelOutput: rawOutput });
   const parsed = checked.data;
-  if (parsed.commands.some(command => command.type === "cutSpeech" && command.mode === "trim_before") && request.authoring?.speechAuthoring !== "source-plan-v1")
-    throw new Error("Word-bound opening trims require the saved source-plan speech authoring policy.");
   assertNativeTranscriptCoverage({ ...request, document: base }, parsed);
   const scope = new NativeAgentScopeSession(base, request.authoring?.scope);
   const wordTimingRequired = requiresWordGroundedTiming(

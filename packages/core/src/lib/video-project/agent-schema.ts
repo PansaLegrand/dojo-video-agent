@@ -81,7 +81,7 @@ const speechCutSchema = z
     sourceItemId: id,
     evidenceId: id,
     wordIds: z.array(id).min(1).max(500),
-    mode: z.enum(["remove", "keep", "trim_before"]),
+    mode: z.enum(["remove", "keep"]),
   })
   .strict();
 const capabilitySchema = z
@@ -100,28 +100,44 @@ const specialOperations = [
   capabilitySchema,
 ] as const;
 
-/** Same canonical model validator used before schema-assisted generation. */
-export const nativeAgentModelResultSchema = z
-  .object({
-    summary: z.string().min(1).max(4000),
-    outcome: z.enum(["proposal", "answer", "needs_input"]).default("proposal"),
-    commands: z
-      .array(z.union([...specialOperations, videoProjectCommandSchema]))
-      .max(100),
-    clarification: nativeClarificationSchema.optional(),
-  })
-  .strict()
-  .refine(
-    (result) =>
-      result.outcome === "proposal"
-        ? result.commands.length > 0
-        : result.commands.length === 0,
-    "Only editing proposals contain commands.",
-  )
-  .refine(
-    (result) => !result.clarification || result.outcome === "needs_input",
-    "Clarification questions cannot accompany editing commands.",
-  );
+function modelResultSchema<T extends z.ZodTypeAny>(commandSchema: T) {
+  return z
+    .object({
+      summary: z.string().min(1).max(4000),
+      outcome: z.enum(["proposal", "answer", "needs_input"]).default("proposal"),
+      commands: z.array(commandSchema).max(100),
+      clarification: nativeClarificationSchema.optional(),
+    })
+    .strict()
+    .refine(
+      (result) =>
+        result.outcome === "proposal"
+          ? result.commands.length > 0
+          : result.commands.length === 0,
+      "Only editing proposals contain commands.",
+    )
+    .refine(
+      (result) => !result.clarification || result.outcome === "needs_input",
+      "Clarification questions cannot accompany editing commands.",
+    );
+}
+/** Legacy parser and its diagnostic enum remain unchanged for saved requests. */
+export const nativeAgentModelResultSchema = modelResultSchema(
+  z.union([...specialOperations, videoProjectCommandSchema]),
+);
+/** Only source-plan requests select this additive word-bound trim grammar. */
+export const nativeAgentSourcePlanModelResultSchema = modelResultSchema(
+  z.union([
+    nativeSvgSchema,
+    nativeGraphicSchema,
+    motionEditSchema,
+    captionsSchema,
+    anchorSchema,
+    speechCutSchema.extend({ mode: z.enum(["remove", "keep", "trim_before"]) }),
+    capabilitySchema,
+    videoProjectCommandSchema,
+  ]),
+);
 
 export const NATIVE_AGENT_HOST_ONLY_OPERATIONS = [
   "addEvidence",
@@ -304,8 +320,6 @@ export function nativeAgentOperationDescriptors(): readonly NativeAgentOperation
   operationDescriptors = operations.map((schema) => {
     const name = schema.shape.type.value as string;
     const parameters = shallowSchema(schema);
-    if (name === "cutSpeech")
-      (parameters.properties as Record<string, JsonSchema>).mode = { type: "string", enum: ["remove", "keep"] };
     if (name === "anchorSpeech")
       delete (parameters.properties as Record<string, JsonSchema>).holdMs;
     const example: Record<string, unknown> | undefined =

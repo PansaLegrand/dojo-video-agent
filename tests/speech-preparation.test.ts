@@ -24,7 +24,12 @@ import {
   assertFragmentCaptionPair,
 } from "../packages/core/src/lib/video-project/completion-source-families";
 import { nativeAuthoringSchema } from "../packages/core/src/lib/video-project/agent-authoring";
-import { nativeAgentResponseSchema } from "../packages/core/src/lib/video-project/agent-schema";
+import {
+  nativeAgentResponseSchema,
+  nativeAgentModelResultSchema,
+  nativeAgentSourcePlanModelResultSchema,
+} from "../packages/core/src/lib/video-project/agent-schema";
+import { NativeAgentDiagnosticError } from "../packages/core/src/lib/video-project/agent-diagnostics";
 import {
   speechBindingCommand,
   speechCutCommands,
@@ -294,10 +299,25 @@ it("keeps the source ending when trimming before a genuine word, and gates the n
       commands: a.preparation.commands,
     };
   expect((await compileNativeAgentResult(r, edit)).proposal).not.toBeNull();
-  delete r.authoring!.speechAuthoring;
-  await expect(compileNativeAgentResult(r, edit)).rejects.toThrow(
-    /saved source-plan/,
+  expect(nativeAgentModelResultSchema.safeParse(edit).success).toBe(false);
+  expect(nativeAgentSourcePlanModelResultSchema.safeParse(edit).success).toBe(
+    true,
   );
+  delete r.authoring!.speechAuthoring;
+  await expect(compileNativeAgentResult(r, edit)).rejects.toMatchObject({
+    diagnostic: {
+      commandIndex: 0,
+      operation: "cutSpeech",
+      issues: expect.arrayContaining([
+        {
+          path: ["commands", 0, "mode"],
+          code: expect.any(String),
+          message: expect.any(String),
+          allowed: ["remove", "keep"],
+        },
+      ]),
+    },
+  });
   const old = nativeAgentResponseSchema() as any,
     current = nativeAgentResponseSchema({ sourceSpeechPlan: true }) as any;
   expect(old.definitions.cutSpeech.properties.mode.enum).toEqual([
@@ -308,6 +328,45 @@ it("keeps the source ending when trimming before a genuine word, and gates the n
     "trim_before",
   );
 });
+it.each([false, true])(
+  "advertises only the saved speech parser's enum in repair diagnostics (source-plan=%s)",
+  async (sourcePlan) => {
+    const f = fixture(),
+      r = await request(f.document);
+    if (!sourcePlan) delete r.authoring!.speechAuthoring;
+    let caught: unknown;
+    try {
+      await compileNativeAgentResult(r, {
+        outcome: "proposal",
+        summary: "Requested speech edit",
+        commands: [
+          {
+            type: "cutSpeech",
+            sourceItemId: "source",
+            evidenceId: "e",
+            wordIds: ["w1"],
+            mode: "DO_NOT_ECHO_THIS_VALUE",
+          },
+        ],
+      });
+    } catch (error) {
+      caught = error;
+    }
+    expect(caught).toBeInstanceOf(NativeAgentDiagnosticError);
+    const diagnostic = (caught as NativeAgentDiagnosticError).diagnostic;
+    expect(diagnostic).toMatchObject({
+      commandIndex: 0,
+      operation: "cutSpeech",
+    });
+    expect(diagnostic.issues[0]).toMatchObject({
+      path: ["commands", 0, "mode"],
+      allowed: sourcePlan
+        ? ["remove", "keep", "trim_before"]
+        : ["remove", "keep"],
+    });
+    expect(JSON.stringify(diagnostic)).not.toContain("DO_NOT_ECHO_THIS_VALUE");
+  },
+);
 it("inspects the current owned draft and patches only explicitly requested cue text", async () => {
   const f = await assembled(),
     before = structuredClone(f.after),
