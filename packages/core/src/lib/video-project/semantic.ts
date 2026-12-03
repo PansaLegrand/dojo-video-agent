@@ -13,6 +13,7 @@ import {
 } from "./source-clock";
 import type { VideoProjectCommand } from "./commands";
 import { normalizeCompletionNumber } from "./completion-number";
+import { sourceClockFrameAtMs, sourceClockMsAtFrame } from "@dojo-video/agent-kit";
 
 export function requiresTranscript(instruction: string) {
   return /\b(captions?|subtitles?|transcri\w*|spoken|speech|says?|said|speaks?|fillers?|silences?|translate|translation)\b|字幕|口播|说到|说出|说的|台词|转录|翻译|停顿|口癖|静音片段/i.test(
@@ -412,12 +413,10 @@ export function speechCutCommands(
       binding.sourceStartMs < window.startMs - 1e-6 ||
       binding.sourceEndMs > window.endMs + 1e-6
     ) throw new Error("A speech removal requires complete selected words in the current forward, non-looping source window.");
-    const from = Math.max(window.from, Math.floor(window.from +
-      (binding.sourceStartMs - window.startMs) / window.rate * fps / 1000 + 1e-9));
-    const end = Math.min(window.from + source.node.duration!, Math.ceil(window.from +
-      (binding.sourceEndMs - window.startMs) / window.rate * fps / 1000 - 1e-9));
-    const cutStart = window.startMs + (from - window.from) * 1000 / fps * window.rate,
-      cutEnd = window.startMs + (end - window.from) * 1000 / fps * window.rate,
+    const from = Math.max(window.from, sourceClockFrameAtMs(window, fps, binding.sourceStartMs, "floor"));
+    const end = Math.min(window.from + source.node.duration!, sourceClockFrameAtMs(window, fps, binding.sourceEndMs, "ceil"));
+    const cutStart = sourceClockMsAtFrame(window, fps, from),
+      cutEnd = sourceClockMsAtFrame(window, fps, end),
       selected = new Set(input.wordIds);
     const neighbor = evidence.words.find(word =>
       !selected.has(word.id) && word.endMs > window.startMs && word.startMs < window.endMs &&
@@ -435,9 +434,8 @@ export function speechCutCommands(
       binding.sourceStartMs < window.startMs - 1e-6 ||
       binding.sourceEndMs > window.endMs + 1e-6
     ) throw new Error("An opening trim requires complete selected words in the current forward, non-looping source window.");
-    const until = Math.max(window.from, Math.floor(window.from +
-      (binding.sourceStartMs - window.startMs) / window.rate * fps / 1000 + 1e-9));
-    const sourceBoundary = window.startMs + (until - window.from) * 1000 / fps * window.rate;
+    const until = Math.max(window.from, sourceClockFrameAtMs(window, fps, binding.sourceStartMs, "floor"));
+    const sourceBoundary = sourceClockMsAtFrame(window, fps, until);
     const firstSelected = evidence.words.findIndex(word => word.id === input.wordIds[0]);
     const preceding = evidence.words.slice(0, firstSelected).find(word =>
       word.endMs > Math.max(sourceBoundary, window.startMs) + 1e-6 && word.startMs < window.endMs);
@@ -458,8 +456,8 @@ export function speechCutCommands(
       binding.sourceStartMs < window.startMs - 1e-6 ||
       binding.sourceEndMs > window.endMs + 1e-6
     ) throw new Error("A speech keep range requires complete selected words in the current forward, non-looping source window.");
-    const start = window.startMs + (range.from - window.from) * 1000 / fps * window.rate,
-      end = window.startMs + (range.from + range.duration - window.from) * 1000 / fps * window.rate,
+    const start = sourceClockMsAtFrame(window, fps, range.from),
+      end = sourceClockMsAtFrame(window, fps, range.from + range.duration),
       selected = new Set(input.wordIds);
     const clipped = evidence.words.find(word => selected.has(word.id) &&
       (start > word.startMs + 1e-6 || end < word.endMs - 1e-6));

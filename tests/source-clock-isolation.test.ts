@@ -22,7 +22,7 @@ it("runs the standalone numeric clock implementation with no host, engine or too
         },
       }).outputText,
     );
-    const script = `const {sourceClockWindow,projectSourceClockRange}=await import(${JSON.stringify(pathToFileURL(module).href)});const item={node:{type:'video',duration:120,from:75,videoStartTime:1.25,playbackRate:1.25}};process.stdout.write(JSON.stringify({window:sourceClockWindow(item,30),range:projectSourceClockRange(item,30,1750,2500)}));`;
+    const script = `const {sourceClockWindow,projectSourceClockRange,sourceClockFrameAtMs,sourceClockMsAtFrame}=await import(${JSON.stringify(pathToFileURL(module).href)});const item={node:{type:'video',duration:120,from:75,videoStartTime:1.25,playbackRate:1.25}},window=sourceClockWindow(item,30);process.stdout.write(JSON.stringify({window,range:projectSourceClockRange(item,30,1750,2500),floor:sourceClockFrameAtMs(window,30,1750,'floor'),sourceMs:sourceClockMsAtFrame(window,30,87)}));`;
     const actual = JSON.parse(
       execFileSync(process.execPath, ["--input-type=module", "-e", script], {
         cwd: root,
@@ -32,6 +32,8 @@ it("runs the standalone numeric clock implementation with no host, engine or too
     expect(actual).toEqual({
       window: { startMs: 1250, endMs: 6250, rate: 1.25, from: 75 },
       range: { from: 87, duration: 18 },
+      floor:87,
+      sourceMs:1750,
     });
   } finally {
     await rm(root, { recursive: true, force: true });

@@ -55,3 +55,24 @@ export function projectSourceClockRange(
   );
   return until > from ? { from, duration: until - from } : null;
 }
+
+/** Unclamped conversion for validated forward windows. Callers own bounds and
+ * editing policy; preserve the R39 arithmetic order and frame-boundary epsilon. */
+export function sourceClockFrameAtMs(
+  window: SourceClockWindow,
+  fps: number,
+  sourceMs: number,
+  rounding: "floor" | "ceil",
+): number {
+  const frame = window.from + (sourceMs - window.startMs) / window.rate * fps / 1000;
+  return rounding === "floor" ? Math.floor(frame + 1e-9) : Math.ceil(frame - 1e-9);
+}
+
+/** Inverse numeric conversion without clipping or source/word policy. */
+export function sourceClockMsAtFrame(
+  window: SourceClockWindow,
+  fps: number,
+  frame: number,
+): number {
+  return window.startMs + (frame - window.from) * 1000 / fps * window.rate;
+}
