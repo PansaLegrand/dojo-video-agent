@@ -78,12 +78,12 @@ npx tsx evals/speech-workflow/prepare.mts
 npx tsx evals/speech-workflow/verify-source-host.mts
 npx vitest run tests/speech-workflow-grader.test.ts tests/speech-audio-oracle.test.ts tests/speech-layout-oracle.test.ts tests/speech-campaign-budget.test.ts
 npm run typecheck:workflow-qualification
-npx tsx evals/speech-workflow/run.mts --synthetic --cohort offline --stop-on-failure
+npx tsx evals/speech-workflow/run.mts --synthetic --grader-v2 --neighbor-context --cohort neighbors-offline --stop-on-failure
 ```
 
 The paired runner requires matching SDK features
 `native-shared-speech-authoring-v1` and `native-speech-preview-policy-v1`,
-`workflow-v4`, the worker speech-tool policy and source/preview ports. Scripted
+`workflow-v5` / `native-speech-neighbor-context-v1` for the new candidate, the worker speech-tool policy and source/preview ports. Scripted
 models have separate code and never become live prompt instructions; their
 successful exports prove mechanics, not actual-model translation or autonomy.
 
@@ -91,7 +91,7 @@ Only after the coordinator freezes clean committed source/package bytes and
 checks the remaining authorized ledger:
 
 ```sh
-npx tsx evals/speech-workflow/run.mts --live --cohort initial --stop-on-failure
+npx tsx evals/speech-workflow/run.mts --live --grader-v2 --neighbor-context --fresh-candidate --cohort neighbors-v1 --stop-on-failure
 ```
 
 `--case interview-introduction|news-aside|growth-percentages` and
@@ -172,14 +172,48 @@ ledger; failures/unknowns never retry automatically. No authoring API or project
 store mutation is part of this path. Repeated validation never overwrites an
 existing sidecar, and changed criteria require a new recorded grader revision.
 
-After that saved review passes, run only the remaining five chains:
+Historical continuation command for the unchanged original product:
 
 ```sh
 npx tsx evals/speech-workflow/run.mts --live --grader-v2 --cohort placement-v2 --exclude-trial initial-interview-introduction-open-source --stop-on-failure
 ```
 
+That continuation stopped on the genuine commercial translation failure below.
 Exclusion requires a separately qualified saved-output review with a matching
 file hash. It preserves the old v1 status and cannot hide an unknown journey.
 The fresh five-chain cohort summary is not a six-chain pass: final aggregation
 must explicitly select the original interview chain’s v2 regrades/review plus
 those five new chains, all under unchanged product/runtime bytes.
+
+## Fresh retained-neighbor context candidate
+
+The old-product commercial interview creation passed deterministic/media checks
+but failed independent translation review: “A todos ustedes,” changed the subject
+“All of you,” into a prepositional phrase and did not connect correctly with the
+next retained fragment’s “conocen…”. This is a genuine translation failure, not a
+reason to weaken the reviewer. It remains at
+`live/placement-v2-interview-introduction-commercial-web/`. At that stop the
+campaign had 66 known requests / US$4.8215195, zero unknown.
+
+A new product candidate freezes `speechContext: retained-neighbors-v1` and uses
+`workflow-v5` plus SDK feature `native-speech-neighbor-context-v1`. Bounded English
+neighbor cues provide context across retained fragments. They have no translatable
+cue IDs, and must remain separate from active cues and `save_caption_batch`
+targets. The scripted proof explicitly checks that the context reaches both the
+batch and read-page model inputs and is not copied into translations.
+
+```sh
+npx tsx evals/speech-workflow/run.mts --synthetic --grader-v2 --neighbor-context --cohort neighbors-offline --stop-on-failure
+# Coordinator only, after final source/runtime freeze and budget review:
+npx tsx evals/speech-workflow/run.mts --live --grader-v2 --neighbor-context --fresh-candidate --cohort neighbors-v1 --stop-on-failure
+```
+
+This is a **fresh six-chain matrix**. The qualified old local interview output
+stays on its old product and is not pooled into this candidate. A prior paid
+journey may be authored again only with explicit `--fresh-candidate` and a changed
+runtime/frozen behavior policy. Evaluator-only changes still require saved-output
+regrading. Excluding a qualified old-product case is rejected.
+
+The original prompts, reviewer, semantic/layout/audio/pixel thresholds and
+US$30 / 240-request authorization are unchanged. A request-cap amendment, if
+needed, requires explicit user approval before admission beyond that limit.
