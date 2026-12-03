@@ -132,3 +132,54 @@ multichannel and stereo→mono mappings are explicitly unsupported. Separate
 saved-output v2 comparisons do not regenerate outputs or overwrite v1 reports.
 The final six-chain proof must use the refreshed word-boundary-safe source and
 v2 audio audit; these intermediate rehearsals are not final qualification.
+
+## V2 inspection scope and saved-output review
+
+`gradeSpeechTurn` remains `natural-speech-v1`. Explicit `--grader-v2` selects
+`natural-speech-v2`. Fresh original inspection is still required before initial
+or changed source/layout placement. A strict existing-callout size/color change
+may reuse the exact accepted first placement only when source/viewport/position,
+caption, binding and timing state are unchanged, the intervening manual edit
+replays exactly, and this turn supplies fresh owned final-preview pixels/hash.
+The selected prior source receipt must have its complete frame-hash set and exact
+receipt ref in a model input before first placement; a shared JPEG hash alone is
+insufficient. Missing/foreign/stale proof cannot authorize reuse. Every other
+criterion remains unchanged.
+
+The first paid local interview chain stopped at **34 requests / US$2.594025**,
+zero unknown. Its follow-up changed only callout font size 32→36.8 and white→coral;
+all other outcome/media/manual/preview checks passed. V1 incorrectly required a
+redundant original-source inspection on that preserved placement. The original
+trial, v1 grades, request counts, project store and encoded outputs remain intact.
+Both turns receive separate v2 sidecars; the missing follow-up independent review
+is performed only on the original MP4 and decoded images, without new authoring.
+
+Coordinator commands, from this repository after committing the evaluator:
+
+```sh
+npx tsx evals/speech-workflow/regrade.mts --output test-results/speech-workflow-r39-2026-12-03/live --trial initial-interview-introduction-open-source --check-only
+npx tsx evals/speech-workflow/regrade.mts --output test-results/speech-workflow-r39-2026-12-03/live --trial initial-interview-introduction-open-source --prepare-review
+# Root/coordinator only, after reviewing the immutable prepared input/source record:
+npx tsx evals/speech-workflow/regrade.mts --output test-results/speech-workflow-r39-2026-12-03/live --trial initial-interview-introduction-open-source --live --review-turn 2
+```
+
+Preparation creates exclusive `regrades/natural-speech-v2-turn-{1,2}.json` and
+`regrades/natural-speech-v2-review-turn-2/` files. The review system prompt and
+frame selection are unchanged. Actual paid request/response ordinals, original
+image/MP4 hashes and first-turn acceptance are independently bound. One recorded
+review attempt is consumed before dispatch through the existing **US$30/240**
+ledger; failures/unknowns never retry automatically. No authoring API or project
+store mutation is part of this path. Repeated validation never overwrites an
+existing sidecar, and changed criteria require a new recorded grader revision.
+
+After that saved review passes, run only the remaining five chains:
+
+```sh
+npx tsx evals/speech-workflow/run.mts --live --grader-v2 --cohort placement-v2 --exclude-trial initial-interview-introduction-open-source --stop-on-failure
+```
+
+Exclusion requires a separately qualified saved-output review with a matching
+file hash. It preserves the old v1 status and cannot hide an unknown journey.
+The fresh five-chain cohort summary is not a six-chain pass: final aggregation
+must explicitly select the original interview chain’s v2 regrades/review plus
+those five new chains, all under unchanged product/runtime bytes.
