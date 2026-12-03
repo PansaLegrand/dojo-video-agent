@@ -77,7 +77,7 @@ The report explicitly sets `qualified: false`; its clean source snapshot precede
 this documentation update. Ignored evidence paths are local artifacts, not public
 release downloads.
 
-Broad gates passed agent **1,633 tests and production build**, web **6,118 tests /
+Broad gates passed agent **1,635 tests and production build**, web **6,118 tests /
 475 explicit integration skips**, and worker full build with **166 tests /
 19 infrastructure skips** in its staged suite. Seven provenance checks verified
 65 retained candidates and two historical qualified archives with unchanged

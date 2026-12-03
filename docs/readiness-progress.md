@@ -14,7 +14,7 @@ engine 1.3.2-rc.1, loop 0.2.0 and stable agent default 0.2.10 are unchanged.
 The clean bounded rehearsal passed **6/6 scripted chains, 12/12 turns**, zero
 provider calls, with owned images, exact exports, full AV decode/playback,
 independent source/cue/layout/pixel/audio checks and manual edit preservation.
-Broad gates: agent **1,633 tests/build**; web **6,118 tests / 475 explicit integration
+Broad gates: agent **1,635 tests/build**; web **6,118 tests / 475 explicit integration
 skips**; worker full build and **166 tests / 19 infrastructure skips** in its staged
 suite. Seven provenance checks audited 65 retained candidates and two historical
 qualified archives with unchanged source-provenance disclosures.
