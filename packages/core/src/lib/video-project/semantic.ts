@@ -386,6 +386,7 @@ export function speechCutCommands(
     wordIds: string[];
     mode: "remove" | "keep" | "trim_before";
   },
+  options: { outwardRemoval?: boolean } = {},
 ): VideoProjectCommand[] {
   const source = document.items.find((item) => item.id === input.sourceItemId);
   const evidence = document.evidence[input.evidenceId];
@@ -402,6 +403,29 @@ export function speechCutCommands(
     binding.sourceStartMs,
     binding.sourceEndMs,
   );
+  if (input.mode === "remove" && options.outwardRemoval) {
+    const window = sourceWindow(source, document.format.fps),
+      fps = document.format.fps;
+    if (
+      document.sources[evidence.sourceAssetId]?.revision !== evidence.sourceRevision ||
+      source.node.loop || window.rate <= 0 ||
+      binding.sourceStartMs < window.startMs - 1e-6 ||
+      binding.sourceEndMs > window.endMs + 1e-6
+    ) throw new Error("A speech removal requires complete selected words in the current forward, non-looping source window.");
+    const from = Math.max(window.from, Math.floor(window.from +
+      (binding.sourceStartMs - window.startMs) / window.rate * fps / 1000 + 1e-9));
+    const end = Math.min(window.from + source.node.duration!, Math.ceil(window.from +
+      (binding.sourceEndMs - window.startMs) / window.rate * fps / 1000 - 1e-9));
+    const cutStart = window.startMs + (from - window.from) * 1000 / fps * window.rate,
+      cutEnd = window.startMs + (end - window.from) * 1000 / fps * window.rate,
+      selected = new Set(input.wordIds);
+    const neighbor = evidence.words.find(word =>
+      !selected.has(word.id) && word.endMs > window.startMs && word.startMs < window.endMs &&
+      Math.min(word.endMs, cutEnd, window.endMs) - Math.max(word.startMs, cutStart, window.startMs) > 1e-6);
+    if (neighbor) throw new Error(`A whole-frame speech cut would clip the neighboring word “${neighbor.text}”. This boundary cannot preserve the other words at the current frame rate; inspect the timing and choose a supported boundary explicitly.`);
+    if (end <= from) throw new Error("The selected words do not occupy a removable current frame.");
+    return [{ type: "removeTimelineRange", from, duration: end - from }];
+  }
   if (!range)
     throw new Error(
       "The selected speech has already been removed from this clip.",

@@ -34,6 +34,7 @@ export type NativeTranscriptSnapshot = {
   context: { selectedItemIds: string[] };
   authoring?: {
     speechRemovalScope?: "clause-v1";
+    speechAuthoring?: "source-plan-v1";
     scope?:
       | { kind: "project" }
       | { kind: "selection"; itemIds: string[] }
@@ -121,11 +122,21 @@ export function nativeTranscriptQuotedPhrases(instruction: string): string[] {
   ].slice(0, 4);
 }
 
+/** Only the new speech plan distinguishes a preservation predicate from the
+ * deletion predicate in the same sentence. Negation, exceptions and time windows
+ * outside the bounded preservation phrase remain visible to the scope guard. */
+function removalScopeText(instruction:string,policy?:"source-plan-v1") {
+  if(policy!=="source-plan-v1")return withoutQuotes(instruction);
+  // Match before removing quotes: a qualified instruction such as "keep every
+  // other ‘uh’ word" must retain its quoted target and remain ambiguous.
+  return withoutQuotes(instruction.replace(/\b(?:preserv(?:e|es|ing)|keep(?:ing)?|retain(?:ing)?)\s+(?:all|every|each)\s+(?:(?:the|other|remaining|original|spoken|source)\s+){0,5}(?:words?|speech|picture|sound|audio|content)\b/giu,phrase=>/\b(other|remaining|picture|sound|audio|content)\b/iu.test(phrase)?" ":phrase)).replace(/\b(?:keeping|retain(?:ing)?|preserv(?:e|es|ing))\b/giu,"keep");
+}
 export function nativeTranscriptWholeRemovalQueries(
   instruction: string,
   policy?: "clause-v1",
+  speechAuthoring?: "source-plan-v1",
 ): string[] {
-  const outsideQuotes = withoutQuotes(instruction);
+  const outsideQuotes = removalScopeText(instruction,speechAuthoring);
   const all =
     /\b(all|every|each|tous|toutes|chaque|todos|todas|cada|alle|jede\w*|tutti|tutte|ogni|todas|todos|cada)\b|所有|全部|每个|每次|すべて|全て|毎回|모든|전부/iu;
   const remove =
@@ -150,7 +161,7 @@ export function nativeTranscriptWholeRemovalQueries(
 
 function qualifiedRemovalScope(snapshot: NativeTranscriptSnapshot): boolean {
   const instruction = snapshot.instruction ?? "";
-  const outsideQuotes = withoutQuotes(instruction);
+  const outsideQuotes = removalScopeText(instruction,snapshot.authoring?.speechAuthoring);
   const quotes = separatedQuotes(snapshot);
   if (quotes.ambiguous || quotes.phrases.length > 4 || !quotes.phrases.length)
     return true;
@@ -244,6 +255,7 @@ function wholeRemovalQueries(snapshot: NativeTranscriptSnapshot): string[] {
   return nativeTranscriptWholeRemovalQueries(
     snapshot.instruction ?? "",
     snapshot.authoring?.speechRemovalScope,
+    snapshot.authoring?.speechAuthoring,
   ).length
     ? separatedQuotes(snapshot).phrases.slice(0, 4)
     : [];
@@ -588,6 +600,7 @@ export async function searchNativeTranscript(
     nativeTranscriptWholeRemovalQueries(
       snapshot.instruction ?? "",
       snapshot.authoring?.speechRemovalScope,
+      snapshot.authoring?.speechAuthoring,
     ).length &&
     qualifiedRemovalScope(snapshot)
   ) {
@@ -636,6 +649,7 @@ export function nativeTranscriptSearchOverview(
         nativeTranscriptWholeRemovalQueries(
           snapshot.instruction ?? "",
           snapshot.authoring?.speechRemovalScope,
+      snapshot.authoring?.speechAuthoring,
         ).length > 0 && qualifiedRemovalScope(snapshot);
       return {
         query,
@@ -671,6 +685,7 @@ export function assertNativeTranscriptCoverage(
     !nativeTranscriptWholeRemovalQueries(
       snapshot.instruction ?? "",
       snapshot.authoring?.speechRemovalScope,
+      snapshot.authoring?.speechAuthoring,
     ).length
   )
     return;

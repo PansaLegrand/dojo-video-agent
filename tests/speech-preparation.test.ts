@@ -25,7 +25,11 @@ import {
 } from "../packages/core/src/lib/video-project/completion-source-families";
 import { nativeAuthoringSchema } from "../packages/core/src/lib/video-project/agent-authoring";
 import { nativeAgentResponseSchema } from "../packages/core/src/lib/video-project/agent-schema";
-import { speechBindingCommand } from "../packages/core/src/lib/video-project/semantic";
+import {
+  speechBindingCommand,
+  speechCutCommands,
+} from "../packages/core/src/lib/video-project/semantic";
+import { sourceWindow } from "../packages/core/src/lib/video-project/source-clock";
 
 function fixture() {
   const document = createVideoProjectDocument({
@@ -555,6 +559,13 @@ it("styles only the requested callout while preserving the complete manual capti
     fontSize: 34.5,
     fontWeight: 700,
   });
+  const inspected = await inspectNativeSpeech(r, {});
+  expect(
+    inspected.callouts.find((c) => c.itemId === "name")?.style?.fontSize,
+  ).toBe(30);
+  expect(inspected.callouts.find((c) => c.itemId === "name")?.text).toBe(
+    "Andrew Ng",
+  );
   const captionUpdate = await prepareNativeSpeechUpdate(r, {
     styleEdits: [{ itemId: caption.id, fontSize: 24 }],
   });
@@ -580,4 +591,90 @@ it("styles only the requested callout while preserving the complete manual capti
   await expect(
     prepareNativeSpeechUpdate(r, { styleEdits: [{ itemId: "name" }] }),
   ).rejects.toThrow(/Request a caption/);
+});
+it.each([6.7, 13.3, 80])(
+  "source-plan removes a complete %sms filler instead of retaining a rounded-start sliver",
+  async (durationMs) => {
+    const f = fixture(),
+      word = f.document.evidence.e.words[1];
+    word.endMs = word.startMs + durationMs;
+    const cut = {
+      sourceItemId: "source",
+      evidenceId: "e",
+      wordIds: [word.id],
+      mode: "remove" as const,
+    };
+    const current = speechCutCommands(f.document, cut, { outwardRemoval: true });
+    if(durationMs<14)expect(()=>speechCutCommands(f.document,cut)).toThrow(/already been removed/);
+    else expect(speechCutCommands(f.document,cut)).not.toEqual(current);
+    const after = executeVideoProjectCommands(f.document, current).document,
+      overlap = after.items.reduce((n, item) => {
+        const w = sourceWindow(item, after.format.fps);
+        return (
+          n +
+          Math.max(
+            0,
+            Math.min(w.endMs, word.endMs) - Math.max(w.startMs, word.startMs),
+          )
+        );
+      }, 0);
+    expect(overlap).toBeLessThan(1e-6);
+    const r = await request(f.document),
+      edit = {
+        outcome: "proposal",
+        summary: "Remove the exact filler",
+        commands: [{ type: "cutSpeech", ...cut }],
+      };
+    expect(
+      (await compileNativeAgentResult(r, edit)).proposal!.commands,
+    ).toEqual(current);
+    delete r.authoring!.speechAuthoring;
+    if(durationMs<14)await expect(compileNativeAgentResult(r,edit)).rejects.toThrow(/already been removed/);
+    else expect((await compileNativeAgentResult(r,edit)).proposal!.commands).toEqual(speechCutCommands(f.document,cut));
+  },
+);
+it("rejects outward rounding that clips even part of an unselected neighboring word", () => {
+  const f = fixture();
+  f.document.evidence.e.words[0].startMs = 600;
+  f.document.evidence.e.words[0].endMs = 815;
+  const cut = {
+    sourceItemId: "source",
+    evidenceId: "e",
+    wordIds: ["w1"],
+    mode: "remove" as const,
+  };
+  expect(() =>
+    speechCutCommands(f.document, cut, { outwardRemoval: true }),
+  ).toThrow(/clip the neighboring word/);
+  expect(() => speechCutCommands(f.document, cut)).not.toThrow();
+});
+it("projects outward removal through a non-30fps playback-rate source clock", async () => {
+  const f = fixture();
+  f.document.format.fps = 24;
+  f.document.items[0].node.videoStartTime = 2;
+  f.document.items[0].node.playbackRate = 1.5;
+  const cut = {
+      sourceItemId: "source",
+      evidenceId: "e",
+      wordIds: ["w5"],
+      mode: "remove" as const,
+    },
+    commands = speechCutCommands(f.document, cut, { outwardRemoval: true });
+  expect(commands).toEqual([
+    { type: "removeTimelineRange", from: 16, duration: 1 },
+  ]);
+  const projected = await projectSpeechPreparation(
+      f.document,
+      { cuts: [cut] },
+      [],
+    ),
+    compiled = await compileNativeAgentResult(await request(f.document), {
+      outcome: "proposal",
+      summary: "Remove the exact filler",
+      commands: projected.preparation.commands,
+    });
+  expect(compiled.proposal!.commands).toEqual(commands);
+  expect(executeVideoProjectCommands(f.document, commands).document).toEqual(
+    projected.document,
+  );
 });

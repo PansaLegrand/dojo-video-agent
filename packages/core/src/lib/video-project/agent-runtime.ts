@@ -450,7 +450,7 @@ export async function compileNativeAgentResult(
             : candidate.type === "captionSource"
               ? captionSourceCommands(document, {...candidate, ...(speechTrace?.coverage(candidate.sourceItemId) ? {sourceCoverage:speechTrace.coverage(candidate.sourceItemId)} : {})})
               : candidate.type === "cutSpeech"
-                ? speechCutCommands(document, candidate)
+                ? speechCutCommands(document, candidate, request.authoring?.speechAuthoring === "source-plan-v1" ? { outwardRemoval: true } : {})
                 : candidate.type === "anchorSpeech"
                   ? [speechBindingCommand(document, candidate)]
                   : candidate.type === "applyCapability"

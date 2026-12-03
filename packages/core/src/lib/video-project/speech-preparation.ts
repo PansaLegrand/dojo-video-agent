@@ -194,7 +194,7 @@ export async function projectSpeechPreparation(
       throw Error(
         "Cutting an already captioned source requires explicit cue reconciliation. Preserve its manual text and translations; this helper only cleans sources before caption preparation.",
       );
-    const commands = speechCutCommands(before, cut);
+    const commands = speechCutCommands(before, cut, { outwardRemoval: true });
     if (
       commands.some((c) => c.type === "removeTimelineRange" && c.duration < 1)
     )
@@ -243,7 +243,7 @@ export async function projectSpeechPreparation(
   let document = before;
   const actualLowered: VideoProjectCommand[] = [];
   for (const command of commands) {
-    const next = speechCutCommands(document, command);
+    const next = speechCutCommands(document, command, { outwardRemoval: true });
     actualLowered.push(...next);
     document = executeVideoProjectCommands(document, next).document;
   }
@@ -688,6 +688,34 @@ export async function inspectNativeSpeech(
       })),
     cues: page,
     bindings: bindings.slice(0, 32),
+    callouts: bindings.slice(0, 32).flatMap((binding) => {
+      if (!binding.evidenceId || !binding.wordIds?.length) return [];
+      const item = document.items.find((i) => i.id === binding.itemId);
+      if (!item) return [];
+      const textNode =
+        item.node.type === "text"
+          ? item.node
+          : item.node.type === "div" &&
+              item.node.children?.length === 1 &&
+              item.node.children[0].type === "text"
+            ? item.node.children[0]
+            : undefined;
+      return [
+        {
+          bindingId: binding.id,
+          itemId: item.id,
+          sourceItemId: binding.sourceItemId,
+          nodeId: textNode?.id,
+          text: textNode?.text,
+          style: textNode?.style,
+          from: item.node.from,
+          duration: item.node.duration,
+          containerStyle:
+            textNode?.id !== item.node.id ? item.node.style : undefined,
+          structure: textNode ? "text-callout" : "custom",
+        },
+      ];
+    }),
     coverage: {
       total: rows.length,
       offset: input.offset,
