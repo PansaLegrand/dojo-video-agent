@@ -1,0 +1,107 @@
+# R39 natural speech-workflow qualification
+
+Six fresh chains, twelve turns: three predeclared speech edit contracts in the
+local AgentService and commercial SDK/worker-policy adapters. Each has an initial
+source cut, English/Spanish captions and source-bound callout, followed by a real
+native caption punctuation/mint edit and an ordinary callout-style follow-up.
+Actual-model acceptance is pending until every chain passes on frozen bytes.
+
+The **new US$30 / 240 Kie-request authorization** includes authoring, independent
+reviews, failures and unknown reservations across all R39 cohorts. It does not
+borrow from closed R38 (122 / US$8.4766955) or older campaigns. Unknown author or
+reviewer results block the whole host/case journey; three consecutive unknowns
+stop admission. There are no automatic paid retries, new ASR or generated media.
+Vercel Gateway and other destinations are rejected.
+
+## Frozen cases and provenance
+
+`fixtures.ts` verifies existing source bytes and genuine ASR before constructing:
+
+| Case | Original source window | Requested cut | Callouts |
+| --- | --- | --- | --- |
+| Interview introduction | 0–5.2s | Two `uh` fillers | Andrew Ng |
+| News aside | 3.6–11.3333s | `link to quarter so to speak` | dramatic surprises |
+| Growth percentages | 0–20s | Trim opening/pause to `GDP growth` | 3.3% and 3.1% |
+
+News/interview are private, previously authorized regression footage; the untimed
+news opening remains outside the window. The Powell aligned source is a retained
+public-human speech excerpt with neutral picture and genuine audio/ASR. Its video,
+WAV, raw-provider and normalized-ASR hashes are checked against retained receipts.
+The earlier unaligned/reference-mismatch Powell source is excluded. This is reused
+footage with new standalone window/edit/language contracts, **not unseen footage**
+or a retry of the old blocked full news→interview journeys.
+
+Prompts are ordinary instructions without tool names or prescribed sequencing.
+The manual change uses native `cue.text` and node color commands, preserving the
+source evidence. Follow-up asks for about 15% larger coral callouts while retaining
+all words, cuts, audio, captions, positions and timing. Inputs and prompts are
+frozen before paid execution; revisions require separate cohorts and retained
+original reports, never a silent rerun/regrade.
+
+## Independent acceptance
+
+- Original asset/source/ASR identity; independent outward-frame removal intervals,
+  retained words exactly once, removed-word leakage at most 5ms, retained-word
+  clipping at most 1ms, preserved rate/gain and closed source timeline.
+- Every surviving speech fragment has reciprocal English/Spanish caption items;
+  exact retained English word coverage, per-cue source timing and paired timing.
+  A separate reviewer must assess every supplied cue's translation, including
+  names, figures, periods and negation. Decimal-display normalization never
+  confuses 3.3%, 3.1% and 2023.
+- Every caption cue, style and ID—including the manual correction—stays exact on
+  follow-up. Only existing callout font size/color may change; positions, words,
+  bindings and durations stay exact.
+- Actual owned original-source pixels reach authoring before first placement;
+  actual final owned-preview pixels reach finalization, with matching final hash.
+- Independent engine display checks inspect every frame for caption fit/visibility,
+  pair overlap and hidden fixed face/news-banner regions. Each callout has at least
+  900ms of stable readable drawing. Continuous speech/video is **not** subjected
+  to the chart's static two-second ending test.
+- Exact candidate MP4, full audiovisual FFmpeg decoding and normal-speed browser
+  playback; full decoded audio comparison to original retained-source PCM, plus
+  250ms local checks and at most 40ms codec/resampling offset.
+- Twelve predeclared encoded-output samples compare protected source pixels with
+  the corresponding original picture after contain scaling. Separate sampled
+  visual review checks source protection and caption/callout readability without
+  receiving the machine grader's verdict.
+
+The source receipt host uses the actual browser sampler/fulfillment path and
+validates task-owned request/grant/receipt identities and JPEG bytes. It does not
+invent browser provenance for FFmpeg screenshots. `fixturePreviewHost` accepts
+this source host as an optional adapter; older evaluation hosts retain their
+original default. Media access remains loopback/owned-file only.
+
+## Running
+
+```sh
+npx tsx evals/speech-workflow/prepare.mts
+npx tsx evals/speech-workflow/verify-source-host.mts
+npx vitest run tests/speech-workflow-grader.test.ts tests/speech-audio-oracle.test.ts tests/speech-layout-oracle.test.ts tests/speech-campaign-budget.test.ts
+npm run typecheck:workflow-qualification
+npx tsx evals/speech-workflow/run.mts --synthetic --cohort offline --stop-on-failure
+```
+
+The paired runner requires matching SDK features
+`native-shared-speech-authoring-v1` and `native-speech-preview-policy-v1`,
+`workflow-v4`, the worker speech-tool policy and source/preview ports. Scripted
+models have separate code and never become live prompt instructions; their
+successful exports prove mechanics, not actual-model translation or autonomy.
+
+Only after the coordinator freezes clean committed source/package bytes and
+checks the remaining authorized ledger:
+
+```sh
+npx tsx evals/speech-workflow/run.mts --live --cohort initial --stop-on-failure
+```
+
+`--case interview-introduction|news-aside|growth-percentages` and
+`--host open-source|commercial-web` select subsets while retaining the same
+campaign ledger. Case directories and saved turn artifacts use exclusive writes.
+The original failed output still exports when possible and is never repaired
+silently. Closing the process does not erase unknown usage or authorize replay.
+
+These are fixture adapters, not production authentication, billing, storage or
+cloud-job acceptance. Source geometry metrics may be estimated; decoded pixels
+and independent visual review remain separate. Audio correlation establishes
+source integrity, not new ASR or human listening preference. Passing this small
+matrix would not establish general multilingual speech quality/default promotion.

@@ -7,7 +7,8 @@
   "include": [
     "evals/workflow-reliability/**/*.mts",
     "evals/draft-workspace/**/*.mts",
-    "evals/chart-workflow/**/*.mts"
+    "evals/chart-workflow/**/*.mts",
+    "evals/speech-workflow/**/*.mts"
   ],
   "exclude": [
     "node_modules",

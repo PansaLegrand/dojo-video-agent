@@ -23,8 +23,8 @@ type CandidateReader=(ref:unknown)=>Promise<{document:unknown;renderHash:string}
 type RenderPort={capture(document:unknown,request:unknown,grant:unknown,signal:AbortSignal):Promise<unknown>;close():Promise<void>};
 /** Explicit workflow-v2 fixture grant for task-owned inputs and exact reviewed
  * candidates. Does not claim production UI consent/auth/billing coverage. */
-export function fixturePreviewHost(files:any[],directory:string,options:{webRoot:string;renderer?:RenderPort}) {
- const sources=fixtureSourceHost(files,path.join(directory,'sources'));
+export function fixturePreviewHost(files:any[],directory:string,options:{webRoot:string;renderer?:RenderPort;sourceHost?:ReturnType<typeof fixtureSourceHost>&{sourceEvidence?:(projectId:string,runId:string,id:string,signal:AbortSignal)=>Promise<unknown>}}) {
+ const sources=options.sourceHost??fixtureSourceHost(files,path.join(directory,'sources'));
  const owners=new Map<string,{request:NativeAgentRequest;read:CandidateReader}>();
  const previews=new Map<string,{projectId:string;runId:string;request:any;grant:any;receipt:any;ref:EditorVisualInputRef}>();
  let renderer:Promise<RenderPort>|undefined;
@@ -81,6 +81,7 @@ export function fixturePreviewHost(files:any[],directory:string,options:{webRoot
    return record.receipt.frames.map((f:any)=>({dataUrl:f.dataUrl,sha256:f.sha256,byteLength:f.byteLength,label:{kind:'project-preview',snapshot:record.request.snapshot,renderHash:record.request.renderHash,frame:f.frame,sceneTimestampUs:f.sceneTimestampUs,coverage:record.receipt.coverage,audio:record.receipt.audio,consent:'task-owned fixture grant',...(f.contactSheet?{contactSheet:f.contactSheet}:{}),...(f.measurements?{measurements:f.measurements}:{})}}));
   })},
   async previewEvidence(projectId:string,runId:string,id:string){const record=owned(projectId,runId,id),binding=owners.get(key(projectId,runId));if(!binding)throw Error('Preview owner is unavailable');const current=await binding.read(record.request.candidateRef);if(current.renderHash!==record.request.renderHash)throw Error('Candidate preview basis changed');return previewRepairEvidence(record)},
+  ...(options.sourceHost?.sourceEvidence?{async sourceEvidence(projectId:string,runId:string,id:string,signal:AbortSignal){return options.sourceHost!.sourceEvidence!(projectId,runId,id,signal)}}:{}),
   async cancel(){},
   async close(){await(await renderer)?.close()},
   records(){return [...previews.values()].map(v=>structuredClone(v))},
