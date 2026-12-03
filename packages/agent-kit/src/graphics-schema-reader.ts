@@ -43,7 +43,7 @@ const usage = "Repeat the same kind, macro and path with nextCursor. Omitted ent
 const guidance = [
   "For a simple title, lower-third or text callout, prefer prepare_text_overlay when available and reuse its prepared command. Use genuine source words with anchorSpeech when speech binding is needed.",
   "Native node.type is a primitive; installed macros use node.macro and their documented parameters. Read kind:macro for its index, then the named macro and path:['parameters'].",
-  "Canvas lengths such as fontSize, width, height, left and top are numeric pixels. lineHeight is a multiplier. Node/animation timing is composition frames; source timing is seconds and caption cue timing is milliseconds.",
+  "Canvas lengths such as fontSize, width, height, left and top are numeric pixels; lineHeight is a multiplier. Root node starts are composition frames; nested node starts are parent-local frames; animation frames are local to the animated node. Node durations are frame counts. videoStartTime/audioStartTime offsets are seconds; caption cue and source-word times are milliseconds.",
   "Native fields: path:['node','properties']; style fields: path:['node','properties','style','properties']; exact font-size descriptor: append 'fontSize'. Animation syntax: path:['animation']; valid examples: path:['examples']. For other kinds start with path:[] and follow entry paths.",
 ];
 
