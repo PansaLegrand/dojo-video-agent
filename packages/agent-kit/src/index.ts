@@ -3,6 +3,7 @@ export * from "./skills.js";
 export * from "./skill-markdown.js";
 export * from "./skill-references.js";
 export * from "./tools.js";
+export * from "./graphics-schema-reader.js";
 export * from "./inventory.js";
 export * from "./prompt.js";
 export * from "./completion.js";

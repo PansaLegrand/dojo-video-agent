@@ -143,7 +143,8 @@ export const nativeAuthoringSchema = z
   speechContext: z.literal("retained-neighbors-v1").optional(),
   speechPreview: z.literal("owned-v1").optional(),
   authoringGuide: z.literal("complete-v1").optional(),
-  repairContext: z.enum(["bounded-v1", "bounded-v2"]).optional(),
+  repairContext: z.enum(["bounded-v1", "bounded-v2", "bounded-v3"]).optional(),
+  graphicsSchemaReading: z.literal("bounded-v1").optional(),
   threeAssetIds: z.literal("scene-v1").optional(),
   propertyValues: z.literal("document-canonical-v1").optional(),
   speechRemovalScope: z.literal("clause-v1").optional(),
@@ -172,6 +173,7 @@ export const nativeAuthoringSchema = z
     if(value.speechAuthoring && (value.draftWorkspace!=="owned-v1" || value.speechCompletion!=="source-fragments-v1"))ctx.addIssue({code:"custom",path:["speechAuthoring"],message:"Speech preparation requires owned drafts and source-fragment completion."});
     if(value.speechPreview && value.speechAuthoring!=="source-plan-v1")ctx.addIssue({code:"custom",path:["speechPreview"],message:"Owned speech previews require source-plan speech authoring."});
     if(value.speechContext && value.speechAuthoring!=="source-plan-v1")ctx.addIssue({code:"custom",path:["speechContext"],message:"Retained speech context requires source-plan speech authoring."});
+    if((value.graphicsSchemaReading === "bounded-v1") !== (value.repairContext === "bounded-v3"))ctx.addIssue({code:"custom",path:["graphicsSchemaReading"],message:"Bounded schema reading requires the matching bounded-v3 authoring context policy."});
   });
 export type NativeAuthoring = z.infer<typeof nativeAuthoringSchema>;
 

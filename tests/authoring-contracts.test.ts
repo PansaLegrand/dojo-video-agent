@@ -488,3 +488,39 @@ describe("new authoring contracts reuse the existing validators and tools", () =
     }
   });
 });
+
+it("preserves old authoring flags and requires matching bounded schema/context opt-ins", async () => {
+  const { nativeAuthoringSchema } = await import("../packages/core/src/lib/video-project/agent-authoring");
+  for (const repairContext of [undefined, "bounded-v1", "bounded-v2"] as const) {
+    const old = { version: 1, ...(repairContext ? { repairContext } : {}) };
+    expect(nativeAuthoringSchema.parse(old)).toEqual(old);
+  }
+  const current = { version: 1, graphicsSchemaReading: "bounded-v1", repairContext: "bounded-v3" };
+  expect(nativeAuthoringSchema.parse(current)).toEqual(current);
+  expect(() => nativeAuthoringSchema.parse({ version: 1, repairContext: "bounded-v3" })).toThrow(/matching bounded-v3/);
+  expect(() => nativeAuthoringSchema.parse({ version: 1, graphicsSchemaReading: "bounded-v1", repairContext: "bounded-v2" })).toThrow(/matching bounded-v3/);
+});
+
+it("routes the bounded schema flag through the actual local host while retaining unflagged descriptors", async () => {
+  const { nativeAuthoringSchema } = await import("../packages/core/src/lib/video-project/agent-authoring");
+  const document = createVideoProjectDocument({ width: 640, height: 360, fps: 30, durationInFrames: 90 });
+  const baseHash = await hashVideoProjectDocument(document);
+  for (const bounded of [false, true]) {
+    const authoring = nativeAuthoringSchema.parse({ version: 1, repairContext: bounded ? "bounded-v3" : "bounded-v2", ...(bounded ? { graphicsSchemaReading: "bounded-v1" } : {}) });
+    const session = createVideoToolset({ contract: "video-project-commands", version: 1, baseRevision: 0, baseHash, document, authoring, context: { selectedItemIds: [], playheadFrame: 0 } }, [], [], { profile: "local-editor-v14", agentKitVersion: "0.2.12", stages });
+    const tool = session.tools.find(t => t.name === "inspect_graphics_schema")!;
+    const result = await tool.execute({ kind: "native" }, signal());
+    if (result.kind !== "observation") throw Error("Schema inspection must be a read-only observation");
+    if (bounded) {
+      expect(result.value).toMatchObject({ version: 1, kind: "graphics-schema-page", schemaKind: "native" });
+      expect(result.value).toHaveProperty("coverage");
+      expect(tool.parameters).toHaveProperty("properties.path");
+      expect(tool.parameters).toHaveProperty("properties.cursor");
+      expect(new TextEncoder().encode(JSON.stringify(result.value)).byteLength).toBeLessThanOrEqual(6144);
+    } else {
+      expect(result.value).toMatchObject({ version: 1, kind: "native" });
+      expect(tool.parameters).not.toHaveProperty("properties.path");
+      expect(tool.parameters).not.toHaveProperty("properties.cursor");
+    }
+  }
+});

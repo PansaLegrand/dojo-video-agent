@@ -56,3 +56,15 @@ it("counts real user image parts against the total and inline tool images as tex
   await expect(model.prepare!([{ role: "user", content: Array(4).fill(image) }], [], signal)).rejects.toThrow(/model input limit/);
   await expect(model.prepare!([{ role: "tool", content: JSON.stringify(image) }], [], signal)).rejects.toThrow(/text and tool limit/);
 });
+
+it("bounded-v3 reclaims only a corrected pure layout failure and retains the same hard limits", async () => {
+ const hash="sha256:"+"a".repeat(64),scope={draft:{id:"draft",revision:0,hash},inspectionRequestId:"inspection",sourceRevision:"rev",sourceItemIds:["source"]};
+ const call=(id:string,args:unknown,opaque="")=>({role:"assistant" as const,content:null,providerOutput:[{encrypted_content:opaque}],tool_calls:[{id,type:"function" as const,function:{name:"prepare_speech_layout",arguments:JSON.stringify(args)}}]});
+ const failed={role:"tool" as const,tool_call_id:"failed",content:JSON.stringify({error:"Stale draft",hint:"Correct the input or ask a focused question."})};
+ const prepared={role:"tool" as const,tool_call_id:"prepared",content:JSON.stringify({version:1,kind:"prepared-speech-layout",status:"prepared",snapshotHash:hash,candidateHash:hash,commands:[{type:"set"}],checks:[],omittedChecks:0,source:{inspectionRequestId:"inspection",sourceRevision:"rev",receiptHash:"b".repeat(64)},coverage:{layoutChecksComplete:true,complete:false,sourceWindows:[{itemId:"source",inspected:true}]}})};
+ const messages=[{role:"system" as const,content:"x".repeat(172000)},call("failed",{...scope,draft:{...scope.draft,hash:"mistyped"}},"x".repeat(30000)),failed,call("prepared",scope),prepared,{role:"assistant" as const,content:null,tool_calls:[{id:"latest",type:"function" as const,function:{name:"inspect_graphics_schema",arguments:"{}"}}]},{role:"tool" as const,tool_call_id:"latest",content:JSON.stringify({version:1,kind:"native",node:{type:"object"}})}],original=structuredClone(messages),seen:unknown[]=[];
+ await expect(boundCreativeRequest({complete:async()=>({text:"",calls:[]})},"bounded-v2").prepare!(messages,[],signal)).rejects.toThrow(/text and tool limit/);
+ const model=boundCreativeRequest({prepare:async m=>{seen.push(m)},complete:async m=>{seen.push(m);return{text:"done",calls:[]}}},"bounded-v3");await model.prepare!(messages,[],signal);await model.complete(messages,[],signal);
+ expect(seen).toEqual([[messages[0],...messages.slice(3)],[messages[0],...messages.slice(3)]]);expect(messages).toEqual(original);
+ await expect(model.prepare!([{role:"user",content:"x".repeat(200000)}],[],signal)).rejects.toThrow(/text and tool limit/);
+});

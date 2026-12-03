@@ -139,6 +139,7 @@ export function createVideoToolset(
       completeCapabilities: request.authoring?.authoringGuide === "complete-v1",
     }),
     ports: {
+      ...(request.authoring?.graphicsSchemaReading === "bounded-v1" ? { schemaReading: "bounded-v1" as const } : {}),
       ...(options.focusedGraphicsDiscovery ? { graphicsFeatureGrammar } : {}),
       ...(usesPreviewRepair(options.profile ?? "local-editor-v1") &&
       options.previewEvidence

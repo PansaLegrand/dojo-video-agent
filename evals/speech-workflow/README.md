@@ -49,8 +49,10 @@ original reports, never a silent rerun/regrade.
   names, figures, periods and negation. Decimal-display normalization never
   confuses 3.3%, 3.1% and 2023.
 - Every caption cue, style and ID—including the manual correction—stays exact on
-  follow-up. Only existing callout font size/color may change; positions, words,
-  bindings and durations stay exact.
+  follow-up. V4 permits bounded nonshrinking growth of an unpainted text frame
+  needed for the requested font enlargement; painted glyphs must remain inside
+  the unchanged backing/clip/frame. Backing and frame-origin anchors, words,
+  bindings and durations stay exact; centered glyph baselines may move.
 - Actual owned original-source pixels reach authoring before first placement;
   actual final owned-preview pixels reach finalization, with matching final hash.
 - Independent engine display checks inspect every frame for caption fit/visibility,
@@ -78,12 +80,17 @@ npx tsx evals/speech-workflow/prepare.mts
 npx tsx evals/speech-workflow/verify-source-host.mts
 npx vitest run tests/speech-workflow-grader.test.ts tests/speech-audio-oracle.test.ts tests/speech-layout-oracle.test.ts tests/speech-campaign-budget.test.ts
 npm run typecheck:workflow-qualification
-npx tsx evals/speech-workflow/run.mts --synthetic --grader-v2 --neighbor-context --cohort neighbors-offline --stop-on-failure
+npx tsx evals/speech-workflow/run.mts --synthetic --grader-v4 --neighbor-context --bounded-authoring --cohort bounded-authoring-offline --stop-on-failure
 ```
 
 The paired runner requires matching SDK features
 `native-shared-speech-authoring-v1` and `native-speech-preview-policy-v1`,
-`workflow-v5` / `native-speech-neighbor-context-v1` for the new candidate, the worker speech-tool policy and source/preview ports. Scripted
+`native-speech-neighbor-context-v1` and `native-bounded-authoring-context-v1`
+for the current `workflow-v6` candidate, the worker speech-tool policy and
+source/preview ports. Explicit `--bounded-authoring` freezes
+`graphicsSchemaReading: bounded-v1` and `repairContext: bounded-v3`; both flags
+are part of product identity in both hosts. All six chains must be fresh for this
+shared model-context change; prior cohorts remain historical evidence only. Scripted
 models have separate code and never become live prompt instructions; their
 successful exports prove mechanics, not actual-model translation or autonomy.
 
@@ -91,7 +98,7 @@ Only after the coordinator freezes clean committed source/package bytes and
 checks the remaining authorized ledger:
 
 ```sh
-npx tsx evals/speech-workflow/run.mts --live --grader-v2 --neighbor-context --fresh-candidate --cohort neighbors-v1 --stop-on-failure
+npx tsx evals/speech-workflow/run.mts --live --grader-v4 --neighbor-context --bounded-authoring --fresh-candidate --cohort bounded-authoring-v1 --stop-on-failure
 ```
 
 `--case interview-introduction|news-aside|growth-percentages` and
@@ -203,9 +210,9 @@ targets. The scripted proof explicitly checks that the context reaches both the
 batch and read-page model inputs and is not copied into translations.
 
 ```sh
-npx tsx evals/speech-workflow/run.mts --synthetic --grader-v2 --neighbor-context --cohort neighbors-offline --stop-on-failure
+npx tsx evals/speech-workflow/run.mts --synthetic --grader-v4 --neighbor-context --bounded-authoring --cohort bounded-authoring-offline --stop-on-failure
 # Coordinator only, after final source/runtime freeze and budget review:
-npx tsx evals/speech-workflow/run.mts --live --grader-v2 --neighbor-context --fresh-candidate --cohort neighbors-v1 --stop-on-failure
+npx tsx evals/speech-workflow/run.mts --live --grader-v4 --neighbor-context --bounded-authoring --fresh-candidate --cohort bounded-authoring-v1 --stop-on-failure
 ```
 
 This is a **fresh six-chain matrix**. The qualified old local interview output
@@ -265,3 +272,24 @@ chains (including the local v3 saved assessment) and these four new `resize-v3`
 chains, with identical product/runtime bytes. Old-product `initial` and
 `placement-v2` results remain history only. The existing US$30 / 240-request cap
 continues to apply unless the user explicitly approves an amendment.
+
+## Bounded-authoring checkpoint replay
+
+The retained `fit-v4` commercial news creation stopped at 205 total requests
+and US$14.6564775 when the next input exceeded the product's 192 KiB text/tool
+limit. That next request was never dispatched. The older schema reply and opaque
+replay context remain in the original failure report; no original output is
+repaired or relabeled successful.
+
+`verify-bounded-authoring.mts` requires that retained private campaign evidence.
+It replays the exact saved assembly checkpoint through a provider-free prepare
+hook: retained bounded-v2 must still reject, bounded-v3 may remove only the
+proved superseded failed layout pair, and a new registered bounded schema read
+replaces only the final static-schema observation in a copy. The report lists
+removed groups and preserved-message hashes, verifies original trial/ledger
+hashes, and keeps the 192 KiB/1 MiB limits unchanged. The optional
+`--compaction-only` mode is intermediate evidence; it does not test the pager.
+
+```sh
+npx tsx evals/speech-workflow/verify-bounded-authoring.mts
+```

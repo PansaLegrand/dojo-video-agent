@@ -7,7 +7,7 @@ export function qualifiedSpeechExclusion(ledger:any,id:string){assert(/^[a-z0-9-
 
 export function sameSpeechProduct(before:any,after:any,host:'open-source'|'commercial-web'){
  assert(['open-source','commercial-web'].includes(host),'Choose an explicit qualification host');
- const shared=(value:any)=>canonicalSerialize({runtimeHashes:value.runtimeHashes,speechAuthoring:value.speechAuthoring,speechPreview:value.speechPreview,speechContext:value.speechContext??null,engineRelease:value.engineRelease});
+ const shared=(value:any)=>canonicalSerialize({runtimeHashes:value.runtimeHashes,speechAuthoring:value.speechAuthoring,speechPreview:value.speechPreview,speechContext:value.speechContext??null,graphicsSchemaReading:value.graphicsSchemaReading??null,repairContext:value.repairContext??null,engineRelease:value.engineRelease});
  if(shared(before)!==shared(after))return false;
  assert(before.verifiedHostProductSource==='same'&&['same','changed'].includes(after.verifiedHostProductSource),'Compare only source-verified host identities');
  if(after.verifiedHostProductSource==='changed')return false;

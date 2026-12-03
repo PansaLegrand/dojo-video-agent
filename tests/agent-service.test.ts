@@ -580,7 +580,8 @@ it.each([false,true])("persists the selected kit build and candidate policy acro
   expect(done.runs[0].request.authoring?.propertyValues).toBe(visualReview ? "document-canonical-v1" : undefined);
   expect(done.runs[0].request.authoring?.speechRemovalScope).toBe(visualReview ? "clause-v1" : undefined);
   expect(done.runs[0].request.authoring?.speechCompletion).toBe(visualReview ? "source-fragments-v1" : undefined);
-  expect(done.runs[0].request.authoring?.repairContext).toBe(visualReview ? "bounded-v2" : undefined);
+  expect(done.runs[0].request.authoring?.repairContext).toBe(visualReview ? "bounded-v3" : undefined);
+  expect(done.runs[0].request.authoring?.graphicsSchemaReading).toBe(visualReview ? "bounded-v1" : undefined);
   expect(done.runs[0].request.authoring?.threeAssetIds).toBe(visualReview ? "scene-v1" : undefined);
   expect(done.runs[0].skillSnapshot).toEqual([guide]);
   expect(done.runs[0].focusedGraphicsDiscovery).toBe(true);
@@ -593,6 +594,7 @@ it.each([false,true])("persists the selected kit build and candidate policy acro
   const repeated = await restarted.start(f.p.id, f.input);
   expect(repeated.run.id).toBe(started.run.id);
   expect((await reopened.read(f.p.id)).runs[0].agentKitVersion).toBe(visualReview ? "0.2.12" : "0.2.10");
+  expect((await reopened.read(f.p.id)).runs[0].request.authoring).toEqual(done.runs[0].request.authoring);
   expect((await reopened.read(f.p.id)).runs[0].skillSnapshot).toEqual([guide]);
   expect((await reopened.read(f.p.id)).runs[0].focusedGraphicsDiscovery).toBe(true);
   expect(model.complete).toHaveBeenCalledTimes(priorCalls);

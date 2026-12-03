@@ -13,6 +13,7 @@ import {
 } from "./preview-repair.js";
 import { parseEditArtifactRef } from "./stages.js";
 import { focusedGraphicsDescriptor, graphicsFeatures, type GraphicsFeature } from "./focused-graphics.js";
+import { readBoundedGraphicsSchema } from "./graphics-schema-reader.js";
 import { deriveCaptionPlanRequirements } from "./caption-plan.js";
 import type { StageCaptionPair } from "./staged-coordinator.js";
 import {
@@ -97,6 +98,7 @@ export type CaptionTrackQuery = {
   cursor?: string;
 };
 export type EditorToolPorts<T> = {
+  schemaReading?: "bounded-v1";
   graphicsFeatureGrammar?: (kind: GraphicsFeature) => Record<string, unknown>;
   readCaptionTrack?: (
     input: CaptionTrackQuery,
@@ -306,6 +308,7 @@ export function createEditorToolset<T>(input: {
   const { ports } = input;
   const completion = usesCompletionPreflight(input.profile);
   const authoring = usesAuthoringContracts(input.profile);
+  const boundedSchema = authoring && ports.schemaReading === "bounded-v1";
   const featureGrammar = usesFocusedGraphicsDiscovery(input.profile) ? ports.graphicsFeatureGrammar : undefined;
   const graphicsKinds = ["native", "macro", "three", ...(featureGrammar ? graphicsFeatures : [])];
   const previewRepair = usesPreviewRepair(input.profile);
@@ -488,7 +491,8 @@ export function createEditorToolset<T>(input: {
       ...(authoring
         ? {
             description:
-              "Read authoritative installed native 2D node/animation and macro descriptors with valid JSON examples, plus editable 3D scene schema. Use before authoring custom charts or unfamiliar graphics. Macro nodes use macro:'kineticText' with its documented fields; native node.type is never a macro name. Native animations use kind:'keyframes', property and frames:[{frame,value}], never invented preset objects.",
+              "Read authoritative installed native 2D node/animation and macro descriptors with valid JSON examples, plus editable 3D scene schema. Use before authoring custom charts or unfamiliar graphics. Macro nodes use macro:'kineticText' with its documented fields; native node.type is never a macro name. Native animations use kind:'keyframes', property and frames:[{frame,value}], never invented preset objects." +
+              (boundedSchema ? " Omit path for a compact index. Read an exact returned path for complete field descriptions; follow nextCursor with the same query. Prefer prepare_text_overlay for simple titles or callouts." : ""),
           }
         : {}),
       parameters: authoring
@@ -507,10 +511,16 @@ export function createEditorToolset<T>(input: {
               description:
                 "Installed macro name, only with kind:macro; omit for its compact index.",
             },
+            ...(boundedSchema ? {
+              path: { type: "array", maxItems: 32, items: { type: "string", minLength: 1, maxLength: 160 },
+                description: "Exact descriptor path from an overview entry; [] reads the root. For native styles use ['node','properties','style','properties'] or append a field name. Omit for the compact overview." },
+              cursor: { type: "string", maxLength: 256,
+                description: "Opaque nextCursor from the same kind, macro and path. Pages bind the complete installed schema hash and disclose omitted detail." },
+            } : {}),
           })
         : object(),
       execute: async (args, signal) => {
-        const value = record(args, authoring ? ["kind", "macro"] : []);
+        const value = record(args, authoring ? ["kind", "macro", ...(boundedSchema ? ["path", "cursor"] : [])] : []);
         if (!authoring)
           return observed(await ports.inspectGraphicsSchema(signal));
         const kind = value.kind ?? "native";
@@ -528,15 +538,20 @@ export function createEditorToolset<T>(input: {
               "Choose kind:native, kind:macro with an optional installed macro name, or kind:three.",
           );
         const feature = graphicsFeatures.find((name) => name === kind);
-        if (feature && featureGrammar) return observed(focusedGraphicsDescriptor(feature, featureGrammar(feature)));
-        return observed(
-          await ports.inspectGraphicsSchema(signal, {
+        const descriptor = feature && featureGrammar
+          ? focusedGraphicsDescriptor(feature, featureGrammar(feature))
+          : await ports.inspectGraphicsSchema(signal, {
             kind: kind as "native" | "macro" | "three",
             ...(value.macro === undefined
               ? {}
               : { macro: value.macro as string }),
-          }),
-        );
+          });
+        return observed(boundedSchema ? await readBoundedGraphicsSchema(descriptor, {
+          kind: String(kind),
+          ...(value.macro === undefined ? {} : { macro: value.macro as string }),
+          ...(value.path === undefined ? {} : { path: value.path as string[] }),
+          ...(value.cursor === undefined ? {} : { cursor: value.cursor as string }),
+        }) : descriptor);
       },
     },
     {
