@@ -63,6 +63,7 @@ export type AgentTool = Omit<KitTool<NativeAgentResult>, "execute"> &
     "execute" | "replaySafe" | "compactionSafe"
   >;
 export const replaySafeNativeToolNames = [
+  "inspect_speech", "prepare_speech_update", "prepare_speech_layout",
   "prepare_chart", "inspect_chart", "prepare_chart_update",
   "create_edit_draft", "patch_edit_draft", "inspect_edit_draft",
   "inspect_project",
