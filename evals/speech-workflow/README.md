@@ -217,3 +217,51 @@ regrading. Excluding a qualified old-product case is rejected.
 The original prompts, reviewer, semantic/layout/audio/pixel thresholds and
 US$30 / 240-request authorization are unchanged. A request-cap amendment, if
 needed, requires explicit user approval before admission beyond that limit.
+
+## V3 bounded text-frame enlargement
+
+The fresh-context local interview follow-up changed only its callout text’s
+font size 32→36.8, white→coral and unpainted frame height 44→50.6. The frame-height
+change is exactly 15% and stays inside the unchanged 248×72 backing. Without the
+height adjustment, `textFit: shrink` resolves about 35.19px, below the requested
+size increase. The original v2 failure remains recorded at 136 requests /
+US$9.995979, with zero unknown; it is not silently replaced.
+
+Explicit `--grader-v3` adds a bounded size accommodation. An existing unpainted,
+static direct text child may resize within its unchanged static backing; changed
+numeric dimensions must track the requested font scale within one pixel of
+rounding. The backing and text-frame origins, wording, bindings, timing and all
+other properties stay exact. Every active frame must retain its line breaks and
+readability, and the existing full layout/source/audio/preview checks still apply.
+Arbitrary growth, shrinkage, moved anchors, changed backings, painted/bordered or
+animated frames, clipping and overlap do not qualify.
+
+“Preserved positions” here means the existing backing and text-frame origin
+anchors. It does **not** mean an unchanged glyph baseline: the observed centered
+line anchor moved from y=182 to y=185.3 as its frame grew. V3 records these exact
+evaluated anchors; glyph-width estimates remain distinct from rendered pixels.
+V1 and V2 functions/reports stay reproducible, and the independent visual and
+translation reviewer is unchanged.
+
+For the coordinator, after the evaluator commit and gates:
+
+```sh
+npx tsx evals/speech-workflow/regrade.mts --grader-v3 --output test-results/speech-workflow-r39-2026-12-03/live --trial context-v1-interview-introduction-open-source --check-only
+npx tsx evals/speech-workflow/regrade.mts --grader-v3 --output test-results/speech-workflow-r39-2026-12-03/live --trial context-v1-interview-introduction-open-source --prepare-review
+# One missing review, using the original MP4; no authoring regeneration:
+npx tsx evals/speech-workflow/regrade.mts --grader-v3 --output test-results/speech-workflow-r39-2026-12-03/live --trial context-v1-interview-introduction-open-source --live --review-turn 2
+```
+
+After that saved review passes, the remaining new-product cases can run without
+repeating either completed interview chain:
+
+```sh
+npx tsx evals/speech-workflow/run.mts --live --neighbor-context --grader-v3 --cohort resize-v3 --case news-aside --stop-on-failure
+npx tsx evals/speech-workflow/run.mts --live --neighbor-context --grader-v3 --cohort resize-v3 --case growth-percentages --stop-on-failure
+```
+
+Final aggregation must explicitly select the two fresh `context-v1` interview
+chains (including the local v3 saved assessment) and these four new `resize-v3`
+chains, with identical product/runtime bytes. Old-product `initial` and
+`placement-v2` results remain history only. The existing US$30 / 240-request cap
+continues to apply unless the user explicitly approves an amendment.
