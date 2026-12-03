@@ -112,6 +112,7 @@ export async function createLocalApi() {
           withLocalVisualInputs(model, (ref, signal) =>
             browserRequests.modelFrames(projectId, runId, ref, signal),
           ),
+        sourceEvidence: (projectId, runId, requestId) => browserRequests.sourceEvidence(projectId, runId, requestId),
         previewEvidence: (projectId, runId, requestId) =>
           browserRequests.previewEvidence(projectId, runId, requestId),
         cancel: (projectId, runId) => browserRequests.cancel(projectId, runId),

@@ -30,3 +30,5 @@ export * from "./draft-workspace.js";
 export { assertFreshDraftInvocation } from "./draft-invocation.js";
 
 export {sharedChartAuthoringGuide, sharedChartPreviewGuide,SHARED_CHART_TOOL_NAMES,type SharedChartPorts} from "./chart-tools.js";
+
+export {sharedSpeechAuthoringGuide,SHARED_SPEECH_TOOL_NAMES,type SharedSpeechPorts} from "./speech-tools.js";

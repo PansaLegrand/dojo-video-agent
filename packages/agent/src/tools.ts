@@ -1,3 +1,4 @@
+import {createNativeSpeechToolPorts} from "../../core/src/lib/video-project/speech-tool-ports";
 import {prepareNativeChart,inspectNativeChart,prepareNativeChartUpdate,nativeChartRequiresPreview} from "../../core/src/lib/video-project/chart-authoring";
 import { inspectNativeEditDraft } from "../../core/src/lib/video-project/draft-inspection";
 import { completeAuthoringObservation } from "../../core/src/lib/video-project/authoring-feedback";
@@ -95,6 +96,7 @@ export function createVideoToolset(
     focusedGraphicsDiscovery?: boolean;
     initialCompletionState?: CompletionState;
     stages?: EditorStagePorts<NativeAgentResult>;
+    sourceEvidence?: (requestId: string, signal: AbortSignal) => Promise<unknown>;
     previewEvidence?: (
       requestId: string,
       signal: AbortSignal,
@@ -119,6 +121,7 @@ export function createVideoToolset(
       inspect:async(input:unknown,edit:unknown,signal:AbortSignal)=>inspectNativeChart(request,input,edit===undefined?undefined:options.stages?await options.stages.resolvePreparedEdit(edit,signal):edit),
       update:async(input:unknown,edit:unknown,signal:AbortSignal)=>prepareNativeChartUpdate(request,input,edit===undefined?undefined:options.stages?await options.stages.resolvePreparedEdit(edit,signal):edit),
     }} : {}),
+    ...(request.authoring?.speechAuthoring === "source-plan-v1" ? {sharedSpeech:createNativeSpeechToolPorts(request,{resolvePreparedEdit:options.stages?.resolvePreparedEdit,sourceEvidence:options.sourceEvidence})} : {}),
     skills,
     profile: options.profile ?? "local-editor-v1",
     snapshotHash: request.baseHash,
@@ -128,6 +131,7 @@ export function createVideoToolset(
     initialCompletionState: options.initialCompletionState,
     extraTools,
     proposalSchema: nativeAgentResponseSchema({
+      sourceSpeechPlan: request.authoring?.speechAuthoring === "source-plan-v1",
       clarification: true,
       composition: true,
       anchorHold: usesCompletionPreflight(options.profile ?? "local-editor-v1"),

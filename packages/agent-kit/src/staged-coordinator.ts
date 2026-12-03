@@ -107,6 +107,21 @@ export function mergePreparedAssemblyCommands(
   }
   return [...prepared, ...normalized];
 }
+/** A frozen speech plan owns its cut prefix. Expanded owned drafts may repeat
+ * that exact prefix; new cuts require a new plan instead of stale translations. */
+export function mergePreparedSpeechCommands(prepared: unknown[], authored: unknown[]): unknown[] {
+  const same = (a: unknown, b: unknown) => completionCanonical(a) === completionCanonical(b);
+  if (prepared.length > 0 && authored.length >= prepared.length && prepared.every((value, index) => same(value, authored[index])))
+    return mergePreparedSpeechCommands(prepared, authored.slice(prepared.length));
+  for (const raw of authored) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
+    const command = raw as { type?: string; path?: string[] };
+    if (["cutSpeech", "removeTimelineRange", "splitItem", "trimItem"].includes(command.type ?? "") ||
+        command.type === "set" && ["videoStartTime", "audioStartTime"].includes(command.path?.[0] ?? ""))
+      throw Error("Speech cuts and source windows are frozen before translation. Keep the prepared prefix; use a new editing turn for additional cuts rather than reusing stale captions.");
+  }
+  return mergePreparedAssemblyCommands(prepared, authored);
+}
 export type StagedEditPolicy = {
   planningModelCalls: number;
   modelCalls: number;
@@ -148,6 +163,7 @@ export type StageCaptionManifest = {
   sourceHash: string;
   manifestHash: string;
   settings: StageCaptionPair;
+  sourceCoverage?: { startMs: number; endMs: number };
   totalCues: number;
   batchSize: number;
   batches: Array<{
@@ -163,7 +179,27 @@ export type StageNativeResult = {
   completion?: CompletionContract;
   proposal?: { commands: unknown[] } | null;
 };
+/** A native-validated semantic cleanup prefix and its post-cut caption manifests.
+ * Payload is replayed by the owning kernel; it is not model-provided authority. */
+export type StageSpeechPreparation = {
+  version: 1;
+  kind: "speech-preparation";
+  snapshotHash: string;
+  preparationHash: string;
+  rootPairs: StageCaptionPair[];
+  manifests: StageCaptionManifest[];
+  commands: unknown[];
+  input: unknown;
+  summary: unknown;
+  fragments?: unknown[];
+  callouts?: unknown[];
+};
 export type StageNativePorts<T extends StageNativeResult> = {
+  speechPlanning?: {
+    prepare(raw: unknown, rootPairs: StageCaptionPair[], batchSize: number): Promise<StageSpeechPreparation>;
+    /** Reconstruct and validate the exact projection before any resumed batch. */
+    activate(preparation: StageSpeechPreparation): Promise<void>;
+  };
   /** New contracts reject impossible declaration paths before plan persistence. */
   validateRequirements?(
     requirements: CompletionRequirement[],
@@ -279,6 +315,12 @@ export async function runEditingStages<T extends StageNativeResult>(input: {
   const policy = input.policy ?? STAGED_EDIT_POLICY;
   const { port, binding, run } = input;
   const previous = await input.records.read();
+  const previousPreparation = previous?.plan.stages[0]?.descriptor;
+  if (previousPreparation?.kind === "speech-preparation") {
+    if (!input.native.speechPlanning)
+      throw new Error("This saved speech plan requires its original speech-capable runtime.");
+    await input.native.speechPlanning.activate(previousPreparation.preparation as StageSpeechPreparation);
+  }
   if (binding.modelIdentity !== input.modelIdentity)
     throw new EditStageError(
       "STAGE_CONFLICT",
@@ -569,7 +611,9 @@ export async function runEditingStages<T extends StageNativeResult>(input: {
       await input.records.accountPlanning(stage.id, stage.attemptId!);
     const ref = await port.putArtifact(
       "evidence",
-      input.generalEditing && stage.descriptor?.kind === "editing-basis"
+      stage.descriptor?.kind === "speech-preparation"
+        ? { kind: "speech-preparation", preparation: stage.descriptor.preparation }
+        : input.generalEditing && stage.descriptor?.kind === "editing-basis"
         ? {
             kind: "editing-basis",
             snapshotHash: input.snapshotHash,
@@ -581,7 +625,7 @@ export async function runEditingStages<T extends StageNativeResult>(input: {
     await complete(stage, [ref]);
   }
   async function initialize(raw: unknown) {
-    const value = raw as { requirements?: unknown; captionPairs?: unknown };
+    const value = raw as { requirements?: unknown; captionPairs?: unknown; speech?: unknown };
     let requirements =
       input.deriveCaptionPlan &&
       Array.isArray(value.requirements) &&
@@ -604,7 +648,7 @@ export async function runEditingStages<T extends StageNativeResult>(input: {
           : "Plan 1–12 exact caption pairs.",
       );
     const scope = input.native.readableSourceItemIds,
-      manifests: StageCaptionManifest[] = [];
+      manifests: StageCaptionManifest[] = [], rootPairs: StageCaptionPair[] = [];
     for (const rawPair of value.captionPairs) {
       const pair = input.native.parsePair(rawPair);
       if (scope !== null && !scope.includes(pair.sourceItemId))
@@ -631,20 +675,34 @@ export async function runEditingStages<T extends StageNativeResult>(input: {
         throw new Error(
           "Every planned pair must match its frozen declared outcome.",
         );
-      manifests.push(
-        await input.native.createManifest(pair, policy.captionBatchSize),
-      );
+      rootPairs.push(pair);
+      if (value.speech === undefined)
+        manifests.push(await input.native.createManifest(pair, policy.captionBatchSize));
+    }
+    let speechPreparation: StageSpeechPreparation | undefined;
+    if (value.speech !== undefined) {
+      if (!input.native.speechPlanning || !input.deriveCaptionPlan)
+        throw new Error("Speech preparation is unavailable in this frozen runtime.");
+      speechPreparation = await input.native.speechPlanning.prepare(value.speech, rootPairs, policy.captionBatchSize);
+      if (speechPreparation.version !== 1 || speechPreparation.kind !== "speech-preparation" ||
+          speechPreparation.snapshotHash !== input.snapshotHash ||
+          completionCanonical(speechPreparation.rootPairs) !== completionCanonical(rootPairs) ||
+          !Array.isArray(speechPreparation.commands) ||
+          !Array.isArray(speechPreparation.manifests) || speechPreparation.manifests.length > 12)
+        throw new Error("Speech preparation differs from its original source basis or declared pairs.");
+      await input.native.speechPlanning.activate(speechPreparation);
+      manifests.push(...speechPreparation.manifests.map(value => input.native.parseManifest(value)));
     }
     if (input.deriveCaptionPlan) {
       requirements = await deriveCaptionPlanRequirements(
         requirements,
-        manifests.map((manifest) => manifest.settings),
+        speechPreparation ? rootPairs : manifests.map((manifest) => manifest.settings),
       );
       await input.native.validateRequirements?.(requirements);
     }
     if (
       requirements.filter((requirement) => requirement.kind === "caption_pair")
-        .length !== manifests.length
+        .length !== (speechPreparation ? rootPairs.length : manifests.length)
     )
       throw new Error(
         "Declare and plan every requested caption pair exactly once.",
@@ -656,7 +714,10 @@ export async function runEditingStages<T extends StageNativeResult>(input: {
     if (new Set(ids).size !== ids.length)
       throw new Error("Caption pairs need distinct stable item identities.");
     const stages: Parameters<typeof createEditStagePlan>[0]["stages"] = [];
-    if (!manifests.length)
+    if (speechPreparation)
+      stages.push({ id: "evidence:speech", kind: "evidence", execution: "host", dependencies: [], inputs: [],
+        descriptor: { kind: "speech-preparation", preparation: speechPreparation } });
+    else if (!manifests.length)
       stages.push({
         id: "evidence:editing",
         kind: "evidence",
@@ -765,6 +826,7 @@ export async function runEditingStages<T extends StageNativeResult>(input: {
         : {}),
       ...(input.generalEditing ? { generalEditing: true as const } : {}),
       ...(input.deriveCaptionPlan ? { deriveCaptionPlan: true as const } : {}),
+      ...(input.native.speechPlanning ? { speechPlanning: true as const } : {}),
       preparedCommands: !!frozen?.preparedRef,
       ...(stage
         ? {
@@ -914,7 +976,9 @@ export async function runEditingStages<T extends StageNativeResult>(input: {
           throw new Error("Editing requires an explicit command array.");
         return {
           ...edit,
-          commands: input.deriveCaptionPlan
+          commands: input.native.speechPlanning && (await getPlan()).stages[0].descriptor?.kind === "speech-preparation"
+            ? mergePreparedSpeechCommands(source?.commands ?? [], edit.commands)
+            : input.deriveCaptionPlan
             ? mergePreparedAssemblyCommands(
                 source?.commands ?? [],
                 edit.commands,
@@ -1070,12 +1134,14 @@ export async function runEditingStages<T extends StageNativeResult>(input: {
     if (stage.status === "pending") {
       let preparedRef: EditArtifactRef | undefined;
       if (stage.kind === "assemble") {
-        const commands: unknown[] = [];
+        const preparation = plan.stages[0].descriptor?.kind === "speech-preparation"
+          ? plan.stages[0].descriptor.preparation as StageSpeechPreparation : undefined;
+        const commands: unknown[] = [...(preparation?.commands ?? [])];
         for (const evidence of plan.stages.filter(
           (value) =>
             value.kind === "evidence" &&
             (!input.generalEditing ||
-              value.descriptor?.kind !== "editing-basis"),
+              value.descriptor?.kind !== "editing-basis") && value.descriptor?.kind !== "speech-preparation",
         )) {
           const manifest = manifestFor(plan, evidence),
             related = plan.stages.filter(
@@ -1125,6 +1191,13 @@ export async function runEditingStages<T extends StageNativeResult>(input: {
       if (initialReply?.attemptId === "planning")
         context.explicitUserReply = await artifact(initialReply.ref);
       context.preparedCommands = !!preparedRef;
+      if (stage.kind === "assemble" && plan.stages[0].descriptor?.kind === "speech-preparation") {
+        const prepared = plan.stages[0].descriptor.preparation as StageSpeechPreparation;
+        context.speechPreparation = { snapshotHash: prepared.snapshotHash,
+          preparationHash: prepared.preparationHash, summary: prepared.summary,
+          fragments: prepared.fragments, callouts: prepared.callouts,
+          instruction: "The validated source-word cuts and post-cut captions are already in prepared commands. Create an owned draft with commands:[] to inspect them; append only the remaining callouts/layout. Do not repeat cuts, replace captions, or reuse pre-cut cue IDs. Keep manual edits through targeted patches." };
+      }
       if (stage.kind === "caption_batch") {
         const manifest = manifestFor(plan, stage),
           batchId = String(stage.descriptor!.batchId);

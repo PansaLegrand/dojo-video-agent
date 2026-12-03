@@ -722,6 +722,13 @@ export class LocalBrowserRequests {
     });
     await cancelLocalAgentExports(this.store, projectId, runId);
   }
+  async sourceEvidence(projectId: string, runId: string, id: string) {
+    const project = await this.store.read(projectId), run = enabled(project, runId), row = owned(project, runId, id);
+    current(project, run, row);
+    if (row.kind !== "source-inspection" || !row.receipt) throw new HttpError("The owned original-source inspection has no saved receipt.",409);
+    validate(row,row.receipt);
+    return {request:row.request,grant:row.grant,receipt:row.receipt};
+  }
   async previewEvidence(projectId: string, runId: string, id: string) {
     const project = await this.store.read(projectId),
       row = owned(project, runId, id);

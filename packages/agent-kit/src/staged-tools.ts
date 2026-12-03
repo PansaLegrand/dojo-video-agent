@@ -17,6 +17,8 @@ export type EditorStagePorts<T> = {
   generalEditing?: boolean;
   /** Missing checks are derived by the host from validated exact pair declarations. */
   deriveCaptionPlan?: boolean;
+  /** Candidate-only: freeze native source-word cuts before caption manifests. */
+  speechPlanning?: boolean;
   planEditStages(input: unknown, signal: AbortSignal): Promise<T>;
   saveCaptionBatch(input: unknown, signal: AbortSignal): Promise<T>;
   readEditArtifact(
@@ -87,6 +89,18 @@ const pair = object(
     "translatedColor",
   ],
 );
+const sourceWords = {
+  sourceItemId: id, evidenceId: id,
+  wordIds: { type: "array", minItems: 1, maxItems: 500, items: id },
+};
+export const speechPlanParameters = object({
+  cuts: { type: "array", maxItems: 16, items: object({ ...sourceWords,
+    mode: { type: "string", enum: ["remove", "keep", "trim_before"] },
+  }, ["sourceItemId", "evidenceId", "wordIds", "mode"]) },
+  callouts: { type: "array", maxItems: 12, items: object({ ...sourceWords, id, itemId: id,
+    holdMs: { type: "integer", minimum: 0, maximum: 3000 },
+  }, ["id", "itemId", "sourceItemId", "evidenceId", "wordIds"]) },
+}, ["cuts"]);
 function input(raw: unknown, keys: string[]) {
   if (
     !raw ||
@@ -118,11 +132,12 @@ export function createStagedEditorTools<T>(
             maxItems: 12,
             items: pair,
           },
+          ...(ports.speechPlanning ? { speech: speechPlanParameters } : {}),
         },
         ["requirements", "captionPairs"],
       ),
       execute: async (raw, signal) => {
-        input(raw, ["requirements", "captionPairs"]);
+        input(raw, ["requirements", "captionPairs", ...(ports.speechPlanning ? ["speech"] : [])]);
         return {
           kind: "terminal",
           result: await ports.planEditStages(raw, signal),

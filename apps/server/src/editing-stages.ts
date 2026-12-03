@@ -1,3 +1,4 @@
+import {withNativeSpeechStagePorts} from "../../../packages/core/src/lib/video-project/speech-stage-ports";
 import { savedAgentKitVersion, selectAgentKit, sourceRequirementValidation } from "../../../packages/agent/src/runtime-build";
 import { runEditingStages as runRetainedSemanticEditingStages } from "@dojo-video/agent-kit-v27";
 import { runEditingStages as runRetainedAppendEditingStages } from "@dojo-video/agent-kit-v26";
@@ -262,7 +263,7 @@ export async function runStagedEditing(input: {
     ...(["local-editor-v9", "local-editor-v10", "local-editor-v11", "local-editor-v12", "local-editor-v13", "local-editor-v14"].includes(run.agentProfile ?? "")
       ? { phaseScopedTools: true as const }
       : {}),
-    native: {
+    native: withNativeSpeechStagePorts(input.request, {
       ...(["local-editor-v8", "local-editor-v9", "local-editor-v10", "local-editor-v11", "local-editor-v12", "local-editor-v13", "local-editor-v14"].includes(
         run.agentProfile ?? "",
       )
@@ -306,7 +307,7 @@ export async function runStagedEditing(input: {
           ...(edit as object),
           completion,
         }, { validateSourceRequirements, preserveAuthoredPaintOrder: ["local-editor-v12", "local-editor-v13", "local-editor-v14"].includes(run.agentProfile ?? ""), preciseSpeechDiagnostics: ["local-editor-v13", "local-editor-v14"].includes(run.agentProfile ?? "") }),
-    },
+    }),
     invoke: async (options) => {
       const { checkpointRef, ...other } = options;
       if (input.request.authoring?.draftWorkspace === "owned-v1" && checkpointRef) {

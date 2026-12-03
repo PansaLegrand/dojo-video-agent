@@ -158,6 +158,7 @@ export class AgentService {
           runId: string,
           model: LanguageModel,
         ): LanguageModel;
+        sourceEvidence?(projectId: string, runId: string, requestId: string, signal: AbortSignal): Promise<unknown>;
         previewEvidence(
           projectId: string,
           runId: string,
@@ -253,7 +254,7 @@ export class AgentService {
           instruction: input.instruction,
           authoring: { version: 1, scope,
             ...(this.agentProfile === "local-editor-v14" && (this.stagedOptions.visualReview || p.document.creativeContext.brandKit) ? { visualReview: "sequence-v1" as const } : {}),
-            ...(this.agentProfile === "local-editor-v14" ? { endingVisibility: "final-frame-v1" as const, requiredTextLayout: candidateAuthoring ? "sampled-v3" as const : "sampled-v2" as const, ...(candidateAuthoring ? { authoringGuide: "complete-v1" as const, chartAuthoring: "shared-v1" as const, chartPreview: "owned-v1" as const, draftWorkspace: "owned-v1" as const, repairContext: "bounded-v2" as const, threeAssetIds: "scene-v1" as const, propertyValues: "document-canonical-v1" as const, speechRemovalScope: "clause-v1" as const, speechCompletion: "source-fragments-v1" as const } : {}), spatialCanvas: "scene-v1" as const } : {}),
+            ...(this.agentProfile === "local-editor-v14" ? { endingVisibility: "final-frame-v1" as const, requiredTextLayout: candidateAuthoring ? "sampled-v3" as const : "sampled-v2" as const, ...(candidateAuthoring ? { authoringGuide: "complete-v1" as const, chartAuthoring: "shared-v1" as const, chartPreview: "owned-v1" as const, speechAuthoring: "source-plan-v1" as const, speechPreview: "owned-v1" as const, draftWorkspace: "owned-v1" as const, repairContext: "bounded-v2" as const, threeAssetIds: "scene-v1" as const, propertyValues: "document-canonical-v1" as const, speechRemovalScope: "clause-v1" as const, speechCompletion: "source-fragments-v1" as const } : {}), spatialCanvas: "scene-v1" as const } : {}),
             ...(macroCatalog ? { macroCatalog } : {}),
           },
         },
@@ -459,6 +460,7 @@ export class AgentService {
         ],
         ...(run.browserToolsEnabled && this.stagedOptions.browser
           ? {
+              ...(this.stagedOptions.browser!.sourceEvidence ? {sourceEvidence:(requestId:string,evidenceSignal:AbortSignal)=>this.stagedOptions.browser!.sourceEvidence!(projectId,id,requestId,evidenceSignal)} : {}),
               previewEvidence: (
                 requestId: string,
                 evidenceSignal: AbortSignal,

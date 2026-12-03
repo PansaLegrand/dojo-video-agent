@@ -1,3 +1,4 @@
+import {speechTools,SHARED_SPEECH_TOOL_NAMES,type SharedSpeechPorts} from "./speech-tools.js";
 import {chartTools,SHARED_CHART_TOOL_NAMES,type SharedChartPorts} from "./chart-tools.js";
 import { attachEditDraftWorkspace, type EditDraftPorts } from "./draft-workspace.js";
 import {
@@ -300,6 +301,7 @@ export function createEditorToolset<T>(input: {
   initialCompletionState?: CompletionState;
   draftWorkspace?: EditDraftPorts;
   sharedCharts?: SharedChartPorts;
+  sharedSpeech?: SharedSpeechPorts;
 }) {
   const { ports } = input;
   const completion = usesCompletionPreflight(input.profile);
@@ -725,6 +727,8 @@ export function createEditorToolset<T>(input: {
             );
           if (phase !== "assemble" && input.sharedCharts?.requiresPreview && await input.sharedCharts.requiresPreview(edit, signal))
             throw new Error("This visual chart edit needs an owned preview. Call plan_edit_stages with the same frozen requirements (captionPairs:[] for graphics), then review and preview the candidate in assembly before finalizing. No edit was applied.");
+          if (phase !== "assemble" && input.sharedSpeech?.requiresPreview && await input.sharedSpeech.requiresPreview(edit, signal))
+            throw new Error("This speech edit needs an owned preview. Preserve the frozen requirements and use plan_edit_stages before assembly, then inspect the exact candidate before finishing. No edit was applied.");
           if (previewRepair && value.previewRepair !== undefined) {
             if (!stages?.claimPreviewRepair)
               throw new Error(
@@ -1261,6 +1265,10 @@ export function createEditorToolset<T>(input: {
           if (!previewRepair || !previewReport || !state.successfulReviewRef)
             throw new Error("This visual chart edit requires its owned previewReport before finalization. In planning use plan_edit_stages first; in assembly request_project_preview({reviewed:true,...}), inspect its pixels, then propose the exact reviewed edit with previewReport. No edit was applied.");
         }
+        if (input.sharedSpeech?.requiresPreview && await input.sharedSpeech.requiresPreview(args, signal)) {
+          if (!previewRepair || !previewReport || !state.successfulReviewRef)
+            throw new Error("This speech edit requires its owned final previewReport. Inspect the exact reviewed candidate, then finish with its receipt; no edit was applied.");
+        }
         if (previewRepair && (state.previewRepair || previewReport)) {
           if (!previewReport || !state.successfulReviewRef)
             throw new Error(
@@ -1376,6 +1384,7 @@ export function createEditorToolset<T>(input: {
         invalidateReview: () => { if (state) { delete state.successfulReceipt; delete state.successfulReviewRef; delete state.successfulEdit; } },
         repairClaimed: () => !!state?.previewRepair }) : undefined;
   if (draftWorkspace) tools = draftWorkspace.tools;
+  if (input.sharedSpeech && phase !== "caption_batch") tools.push(...speechTools<T>(input.sharedSpeech,!!draftWorkspace,draftWorkspace?.resolveEditDraft));
   if (input.sharedCharts && phase !== "caption_batch") tools.push(...chartTools<T>(input.sharedCharts,!!draftWorkspace,draftWorkspace?.resolveEditDraft));
   if (new Set(tools.map((tool) => tool.name)).size !== tools.length)
     throw new Error("Tool names must be unique.");
@@ -1402,6 +1411,7 @@ export function createEditorToolset<T>(input: {
   }
   const inventory = buildAgentInventory({ profile: input.profile, tools, skills });
   if (draftWorkspace) inventory.tools = inventory.tools.map(tool => ["create_edit_draft","patch_edit_draft","inspect_edit_draft"].includes(tool.name) ? {...tool,owner:"portable" as const} : tool);
+  if(input.sharedSpeech) inventory.tools=inventory.tools.map(tool=>(SHARED_SPEECH_TOOL_NAMES as readonly string[]).includes(tool.name)?{...tool,owner:"portable" as const}:tool);
   if(input.sharedCharts) inventory.tools=inventory.tools.map(tool=>(SHARED_CHART_TOOL_NAMES as readonly string[]).includes(tool.name)?{...tool,owner:"portable" as const}:tool);
   return {
     tools,
