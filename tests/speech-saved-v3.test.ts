@@ -20,7 +20,7 @@ it("keeps v2 the default and requires an explicit, unambiguous v3 selection", ()
   expect(() => selectSavedSpeechGrader(["--grader-v2", "--grader-v3"])).toThrow(
     /one saved speech grader/,
   );
-  expect(() => selectSavedSpeechGrader(["--grader-v4"])).toThrow(/Unsupported/);
+  expect(() => selectSavedSpeechGrader(["--grader-v5"])).toThrow(/Unsupported/);
 });
 it("adds the v3 implementation to provenance only for v3", async () => {
   expect(speechGraderModulesFor()).toEqual(speechGraderModules);
