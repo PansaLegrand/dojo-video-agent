@@ -384,7 +384,7 @@ export function speechCutCommands(
     sourceItemId: string;
     evidenceId: string;
     wordIds: string[];
-    mode: "remove" | "keep";
+    mode: "remove" | "keep" | "trim_before";
   },
 ): VideoProjectCommand[] {
   const source = document.items.find((item) => item.id === input.sourceItemId);
@@ -414,6 +414,11 @@ export function speechCutCommands(
         duration: range.duration,
       },
     ];
+  if (input.mode === "trim_before") {
+    const from = source.node.from ?? 0;
+    if (range.from <= from) throw new Error("The selected word already begins this clip; no opening remains to trim.");
+    return [{ type: "removeTimelineRange", from, duration: range.from - from }];
+  }
   const end = (source.node.from ?? 0) + source.node.duration!;
   const commands: VideoProjectCommand[] = [];
   if (range.from + range.duration < end)

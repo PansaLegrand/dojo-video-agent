@@ -81,7 +81,7 @@ const speechCutSchema = z
     sourceItemId: id,
     evidenceId: id,
     wordIds: z.array(id).min(1).max(500),
-    mode: z.enum(["remove", "keep"]),
+    mode: z.enum(["remove", "keep", "trim_before"]),
   })
   .strict();
 const capabilitySchema = z
@@ -304,6 +304,8 @@ export function nativeAgentOperationDescriptors(): readonly NativeAgentOperation
   operationDescriptors = operations.map((schema) => {
     const name = schema.shape.type.value as string;
     const parameters = shallowSchema(schema);
+    if (name === "cutSpeech")
+      (parameters.properties as Record<string, JsonSchema>).mode = { type: "string", enum: ["remove", "keep"] };
     if (name === "anchorSpeech")
       delete (parameters.properties as Record<string, JsonSchema>).holdMs;
     const example: Record<string, unknown> | undefined =
@@ -476,11 +478,12 @@ export function nativeAgentResponseSchema(
     composition?: boolean;
     anchorHold?: boolean;
     completeCapabilities?: boolean;
+    sourceSpeechPlan?: boolean;
   } = {},
 ): JsonSchema {
   const mode = options.clarification === true;
   const composition = mode || options.composition === true,
-    cacheKey = `${mode}:${composition}:${options.anchorHold === true}:${options.completeCapabilities === true}`;
+    cacheKey = `${mode}:${composition}:${options.anchorHold === true}:${options.completeCapabilities === true}:${options.sourceSpeechPlan === true}`;
   if (responseSchemas.has(cacheKey)) return responseSchemas.get(cacheKey)!;
   const descriptors = nativeAgentOperationDescriptors().filter(
     (operation) =>
@@ -505,6 +508,10 @@ export function nativeAgentResponseSchema(
     definitions.anchorSpeech = structuredClone(definitions.anchorSpeech);
     (definitions.anchorSpeech.properties as Record<string, JsonSchema>).holdMs =
       { type: "integer", minimum: 0, maximum: 3000 };
+  }
+  if (options.sourceSpeechPlan && definitions.cutSpeech) {
+    definitions.cutSpeech = structuredClone(definitions.cutSpeech);
+    (definitions.cutSpeech.properties as Record<string, JsonSchema>).mode = { type: "string", enum: ["remove", "keep", "trim_before"] };
   }
   if (!options.anchorHold) {
     // Preserve legacy model-visible schema/checkpoint bytes exactly.

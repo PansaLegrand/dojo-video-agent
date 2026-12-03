@@ -306,6 +306,8 @@ export async function compileNativeAgentResult(
   if (!checked.success)
     throw nativeAgentDiagnosticError(checked.error, { modelOutput: rawOutput });
   const parsed = checked.data;
+  if (parsed.commands.some(command => command.type === "cutSpeech" && command.mode === "trim_before") && request.authoring?.speechAuthoring !== "source-plan-v1")
+    throw new Error("Word-bound opening trims require the saved source-plan speech authoring policy.");
   assertNativeTranscriptCoverage({ ...request, document: base }, parsed);
   const scope = new NativeAgentScopeSession(base, request.authoring?.scope);
   const wordTimingRequired = requiresWordGroundedTiming(

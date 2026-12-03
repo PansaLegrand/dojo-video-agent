@@ -30,6 +30,7 @@ export const captionBatchManifestSchema = z
     version: z.literal(1),
     grouping: z.literal("phrase-safe-v1"),
     snapshotHash: hash,
+    sourceCoverage: z.object({ startMs: z.number().finite().nonnegative(), endMs: z.number().finite().positive() }).strict().refine(v => v.endMs > v.startMs).optional(),
     sourceHash: hash,
     manifestHash: hash,
     settings: captionPairSettingsSchema,
@@ -67,10 +68,11 @@ export async function createCaptionBatchManifest(
   document: VideoProjectDocument,
   rawSettings: unknown,
   batchSize = 500,
+  options: { sourceCoverage?: { startMs: number; endMs: number } } = {},
 ): Promise<CaptionBatchManifest> {
   const settings = captionPairSettingsSchema.parse(rawSettings);
   z.number().int().min(1).max(500).parse(batchSize);
-  const prepared = prepareCaptionPairSource(document, settings);
+  const prepared = prepareCaptionPairSource(document, settings, options);
   const evidence = prepared.document.evidence[settings.evidenceId];
   if (
     captionTimingDiagnostics(prepared.document, settings.sourceItemId, evidence)
@@ -110,6 +112,7 @@ export async function createCaptionBatchManifest(
     version: 1 as const,
     grouping: "phrase-safe-v1" as const,
     snapshotHash,
+    ...(options.sourceCoverage ? { sourceCoverage: options.sourceCoverage } : {}),
     sourceHash,
     settings,
     totalCues,
@@ -127,6 +130,7 @@ async function checkedManifest(document: VideoProjectDocument, raw: unknown) {
       document,
       manifest.settings,
       manifest.batchSize,
+      manifest.sourceCoverage ? { sourceCoverage: manifest.sourceCoverage } : {},
     );
   if (completionCanonical(manifest) !== completionCanonical(expected))
     throw new Error(
@@ -148,7 +152,7 @@ export async function prepareCaptionTranslationBatch(
   const translations =
       captionTranslationBatchSchema.shape.translations.parse(rawTranslations),
     byId = new Map(translations.map((cue) => [cue.cueId, cue.text]));
-  const prepared = prepareCaptionPairSource(document, manifest.settings),
+  const prepared = prepareCaptionPairSource(document, manifest.settings, manifest.sourceCoverage ? { sourceCoverage: manifest.sourceCoverage } : {}),
     expected = prepared.cues.slice(batch.offset, batch.offset + batch.count);
   if (
     byId.size !== translations.length ||
@@ -231,7 +235,7 @@ export async function assembleCaptionTranslationBatches(
     ...prepareCaptionPairForBatchAssembly(document, {
       ...manifest.settings,
       translations,
-    }),
+    }, manifest.sourceCoverage ? { sourceCoverage: manifest.sourceCoverage } : {}),
     coverage: {
       complete: true,
       total: manifest.totalCues,

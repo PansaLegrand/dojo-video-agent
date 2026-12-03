@@ -58,6 +58,7 @@ export const captionPairSettingsSchema = captionPairWithSourceRangeSchema.omit({
   translations: true,
 });
 export type CaptionPairSettings = z.infer<typeof captionPairSettingsSchema>;
+export type CaptionSourceCoverage = { startMs: number; endMs: number };
 /** Translation changes display text only. Cue IDs and timing come from the
  * source-bound host caption builder, never model-authored timestamps. */
 export function prepareCaptionPair(
@@ -74,6 +75,7 @@ export function prepareCaptionPair(
 export function prepareCaptionPairSource(
   inputDocument: VideoProjectDocument,
   input: CaptionPairSettings,
+  options: { sourceCoverage?: CaptionSourceCoverage } = {},
 ) {
   const range = "sourceRange" in input ? input.sourceRange : undefined;
   const narrowed = range
@@ -109,6 +111,7 @@ export function prepareCaptionPairSource(
     itemId: input.originalItemId,
     trackId: input.trackId,
     phraseSafe: true,
+    ...(options.sourceCoverage ? { sourceCoverage: options.sourceCoverage } : {}),
   });
   const original = commands.find(
     (command): command is Extract<VideoProjectCommand, { type: "addItem" }> =>
@@ -120,9 +123,10 @@ export function prepareCaptionPairSource(
 function prepareValidatedCaptionPair(
   inputDocument: VideoProjectDocument,
   input: z.infer<typeof captionPairWithSourceRangeSchema>,
+  options: { sourceCoverage?: CaptionSourceCoverage } = {},
 ) {
   const { narrowed, document, commands, original, cues } =
-    prepareCaptionPairSource(inputDocument, input);
+    prepareCaptionPairSource(inputDocument, input, options);
   const translations = new Map(
     input.translations.map((cue) => [cue.cueId, cue.text]),
   );
@@ -213,10 +217,11 @@ function prepareValidatedCaptionPair(
 export function prepareCaptionPairForBatchAssembly(
   document: VideoProjectDocument,
   raw: unknown,
+  options: { sourceCoverage?: CaptionSourceCoverage } = {},
 ) {
   const input = captionPairWithSourceRangeSchema
     .extend({ translations: captionPairSchema.shape.translations.max(5000) })
     .strict()
     .parse(raw);
-  return prepareValidatedCaptionPair(document, input);
+  return prepareValidatedCaptionPair(document, input, options);
 }
