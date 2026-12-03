@@ -262,6 +262,27 @@ export async function projectSpeechPreparation(
   const families = completionSourceFamilies(before, document, actualLowered),
     manifests: CaptionBatchManifest[] = [],
     fragments: SpeechFragment[] = [];
+  // Keep retains its legacy command semantics. The new preparation contract
+  // must reject an unsafe projection before dropping partial words from cues.
+  for (const cut of input.cuts.filter((cut) => cut.mode === "keep")) {
+    const windows = (families.bySource.get(cut.sourceItemId) ?? []).map(
+      (item) => sourceWindow(item, document.format.fps),
+    );
+    const selected = new Set(cut.wordIds);
+    const clipped = before.evidence[cut.evidenceId].words.find(
+      (word) =>
+        selected.has(word.id) &&
+        !windows.some(
+          (window) =>
+            window.startMs <= word.startMs + 1e-6 &&
+            window.endMs >= word.endMs - 1e-6,
+        ),
+    );
+    if (clipped)
+      throw new Error(
+        `The requested keep range would clip selected word “${clipped.text}” at a frame boundary. Choose a supported source-word boundary; preparation cannot omit any part of a selected word.`,
+      );
+  }
   const occupied = allIds(document);
   pairIds.forEach((v) => occupied.add(v));
   for (const rootPair of rootPairs) {

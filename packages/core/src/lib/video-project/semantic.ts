@@ -426,10 +426,45 @@ export function speechCutCommands(
     if (end <= from) throw new Error("The selected words do not occupy a removable current frame.");
     return [{ type: "removeTimelineRange", from, duration: end - from }];
   }
+  if (input.mode === "trim_before" && options.outwardRemoval) {
+    const window = sourceWindow(source, document.format.fps),
+      fps = document.format.fps;
+    if (
+      document.sources[evidence.sourceAssetId]?.revision !== evidence.sourceRevision ||
+      source.node.loop || window.rate <= 0 ||
+      binding.sourceStartMs < window.startMs - 1e-6 ||
+      binding.sourceEndMs > window.endMs + 1e-6
+    ) throw new Error("An opening trim requires complete selected words in the current forward, non-looping source window.");
+    const until = Math.max(window.from, Math.floor(window.from +
+      (binding.sourceStartMs - window.startMs) / window.rate * fps / 1000 + 1e-9));
+    const sourceBoundary = window.startMs + (until - window.from) * 1000 / fps * window.rate;
+    const firstSelected = evidence.words.findIndex(word => word.id === input.wordIds[0]);
+    const preceding = evidence.words.slice(0, firstSelected).find(word =>
+      word.endMs > Math.max(sourceBoundary, window.startMs) + 1e-6 && word.startMs < window.endMs);
+    if (preceding) throw new Error(`A whole-frame opening trim would retain part of the preceding word “${preceding.text}”. This boundary cannot remove the opening while preserving the selected word at the current frame rate; choose a supported boundary explicitly.`);
+    if (until <= window.from) throw new Error("The selected word begins within the first frame; no opening can be trimmed without clipping it.");
+    return [{ type: "removeTimelineRange", from: window.from, duration: until - window.from }];
+  }
   if (!range)
     throw new Error(
       "The selected speech has already been removed from this clip.",
     );
+  if (input.mode === "keep" && options.outwardRemoval) {
+    const window = sourceWindow(source, document.format.fps),
+      fps = document.format.fps;
+    if (
+      document.sources[evidence.sourceAssetId]?.revision !== evidence.sourceRevision ||
+      source.node.loop || window.rate <= 0 ||
+      binding.sourceStartMs < window.startMs - 1e-6 ||
+      binding.sourceEndMs > window.endMs + 1e-6
+    ) throw new Error("A speech keep range requires complete selected words in the current forward, non-looping source window.");
+    const start = window.startMs + (range.from - window.from) * 1000 / fps * window.rate,
+      end = window.startMs + (range.from + range.duration - window.from) * 1000 / fps * window.rate,
+      selected = new Set(input.wordIds);
+    const clipped = evidence.words.find(word => selected.has(word.id) &&
+      (start > word.startMs + 1e-6 || end < word.endMs - 1e-6));
+    if (clipped) throw new Error(`The requested keep range would clip selected word “${clipped.text}” at a frame boundary. Choose a supported source-word boundary; this edit cannot omit any part of a selected word.`);
+  }
   if (input.mode === "remove")
     return [
       {

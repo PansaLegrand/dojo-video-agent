@@ -604,9 +604,14 @@ it.each([6.7, 13.3, 80])(
       wordIds: [word.id],
       mode: "remove" as const,
     };
-    const current = speechCutCommands(f.document, cut, { outwardRemoval: true });
-    if(durationMs<14)expect(()=>speechCutCommands(f.document,cut)).toThrow(/already been removed/);
-    else expect(speechCutCommands(f.document,cut)).not.toEqual(current);
+    const current = speechCutCommands(f.document, cut, {
+      outwardRemoval: true,
+    });
+    if (durationMs < 14)
+      expect(() => speechCutCommands(f.document, cut)).toThrow(
+        /already been removed/,
+      );
+    else expect(speechCutCommands(f.document, cut)).not.toEqual(current);
     const after = executeVideoProjectCommands(f.document, current).document,
       overlap = after.items.reduce((n, item) => {
         const w = sourceWindow(item, after.format.fps);
@@ -629,8 +634,14 @@ it.each([6.7, 13.3, 80])(
       (await compileNativeAgentResult(r, edit)).proposal!.commands,
     ).toEqual(current);
     delete r.authoring!.speechAuthoring;
-    if(durationMs<14)await expect(compileNativeAgentResult(r,edit)).rejects.toThrow(/already been removed/);
-    else expect((await compileNativeAgentResult(r,edit)).proposal!.commands).toEqual(speechCutCommands(f.document,cut));
+    if (durationMs < 14)
+      await expect(compileNativeAgentResult(r, edit)).rejects.toThrow(
+        /already been removed/,
+      );
+    else
+      expect(
+        (await compileNativeAgentResult(r, edit)).proposal!.commands,
+      ).toEqual(speechCutCommands(f.document, cut));
   },
 );
 it("rejects outward rounding that clips even part of an unselected neighboring word", () => {
@@ -677,4 +688,168 @@ it("projects outward removal through a non-30fps playback-rate source clock", as
   expect(executeVideoProjectCommands(f.document, commands).document).toEqual(
     projected.document,
   );
+});
+
+function trimBoundaryFixture() {
+  const f = fixture();
+  f.document.format.durationInFrames = 300;
+  f.document.items[0].node.duration = 300;
+  f.document.assets.speech.durationSeconds = 10;
+  f.document.evidence.e.words = [
+    ["opening", 100, 400],
+    ["GDP", 5360, 5450],
+    ["growth", 5500, 5700],
+    ["year", 5740, 5980],
+    ["ending", 8000, 8400],
+  ].map(([text, startMs, endMs], i) => ({
+    id: "k" + i,
+    text: String(text),
+    startMs: Number(startMs),
+    endMs: Number(endMs),
+  }));
+  f.document.evidence.e.text = f.document.evidence.e.words
+    .map((word) => word.text)
+    .join(" ");
+  return f;
+}
+it("floors source-plan opening trims so a 5.36-second first word stays whole in audio and captions", async () => {
+  const f = trimBoundaryFixture(),
+    cut = {
+      sourceItemId: "source",
+      evidenceId: "e",
+      wordIds: ["k1"],
+      mode: "trim_before" as const,
+    };
+  expect(speechCutCommands(f.document, cut)).toEqual([
+    { type: "removeTimelineRange", from: 0, duration: 161 },
+  ]);
+  const projected = await prepareNativeSpeechEdit(await request(f.document), {
+    speech: { cuts: [cut] },
+    captionPairs: [f.pair],
+  });
+  expect(projected.loweredCommands).toEqual([
+    { type: "removeTimelineRange", from: 0, duration: 160 },
+  ]);
+  const window = sourceWindow(projected.document.items[0], 30);
+  expect(window.startMs).toBeLessThanOrEqual(5360);
+  expect(window.endMs).toBeCloseTo(10000, 6);
+  const context = speechPreparationCaptionContext(projected),
+    text = projected.preparation.manifests
+      .flatMap((m) =>
+        m.batches.flatMap((b) =>
+          context.readBatch(m, b.id).cues.map((c) => c.text),
+        ),
+      )
+      .join(" ");
+  expect(text).toContain("GDP");
+  expect(text).toContain("growth");
+  expect(text).toContain("ending");
+  expect(text).not.toContain("opening");
+});
+it("rejects an opening boundary that would retain a preceding word when floored", async () => {
+  const f = trimBoundaryFixture();
+  f.document.evidence.e.words[0].startMs = 5300;
+  f.document.evidence.e.words[0].endMs = 5355;
+  const cut = {
+    sourceItemId: "source",
+    evidenceId: "e",
+    wordIds: ["k1"],
+    mode: "trim_before" as const,
+  };
+  await expect(
+    projectSpeechPreparation(f.document, { cuts: [cut] }, [f.pair]),
+  ).rejects.toThrow(/preceding word/);
+  expect(() => speechCutCommands(f.document, cut)).not.toThrow();
+});
+it("floors opening trims through nonzero source/timeline offsets at 24fps and 1.5x playback", async () => {
+  const f = trimBoundaryFixture();
+  f.document.format.fps = 24;
+  f.document.assets.speech.durationSeconds = 30;
+  Object.assign(f.document.items[0].node, {
+    from: 12,
+    duration: 288,
+    videoStartTime: 2,
+    playbackRate: 1.5,
+  });
+  Object.assign(f.document.evidence.e.words[0], { startMs: 2700, endMs: 2940 });
+  Object.assign(f.document.evidence.e.words[1], { startMs: 3040, endMs: 3120 });
+  const cut = {
+    sourceItemId: "source",
+    evidenceId: "e",
+    wordIds: ["k1"],
+    mode: "trim_before" as const,
+  };
+  expect(speechCutCommands(f.document, cut)).toEqual([
+    { type: "removeTimelineRange", from: 12, duration: 17 },
+  ]);
+  const projected = await prepareNativeSpeechEdit(await request(f.document), {
+    speech: { cuts: [cut] },
+    captionPairs: [f.pair],
+  });
+  expect(projected.loweredCommands).toEqual([
+    { type: "removeTimelineRange", from: 12, duration: 16 },
+  ]);
+  const window = sourceWindow(projected.document.items[0], 24);
+  expect(window.startMs).toBeCloseTo(3000, 6);
+  expect(window.endMs).toBeCloseTo(20000, 6);
+});
+it("rejects keep projections that clip selected boundary words without changing legacy keep", async () => {
+  const f = trimBoundaryFixture(),
+    cut = {
+      sourceItemId: "source",
+      evidenceId: "e",
+      wordIds: ["k1", "k2", "k3"],
+      mode: "keep" as const,
+    };
+  const legacy = speechCutCommands(f.document, cut);
+  expect(legacy).toEqual([
+    { type: "removeTimelineRange", from: 179, duration: 121 },
+    { type: "removeTimelineRange", from: 0, duration: 161 },
+  ]);
+  expect(() =>
+    speechCutCommands(f.document, cut, { outwardRemoval: true }),
+  ).toThrow(/keep range would clip selected word/);
+  const r = await request(f.document),
+    edit = {
+      outcome: "proposal",
+      summary: "Keep the selected phrase",
+      commands: [{ type: "cutSpeech", ...cut }],
+    };
+  await expect(compileNativeAgentResult(r, edit)).rejects.toThrow(
+    /keep range would clip selected word/,
+  );
+  delete r.authoring!.speechAuthoring;
+  expect((await compileNativeAgentResult(r, edit)).proposal!.commands).toEqual(
+    legacy,
+  );
+  await expect(
+    projectSpeechPreparation(f.document, { cuts: [cut] }, [f.pair]),
+  ).rejects.toThrow(/keep range would clip selected word/);
+  await expect(
+    projectSpeechPreparation(f.document, { cuts: [cut] }, []),
+  ).rejects.toThrow(/keep range would clip selected word/);
+});
+it("still prepares frame-aligned keep ranges with every selected word intact", async () => {
+  const f = trimBoundaryFixture();
+  f.document.evidence.e.words[1].startMs = 5400;
+  f.document.evidence.e.words[3].endMs = 6000;
+  const cut = {
+    sourceItemId: "source",
+    evidenceId: "e",
+    wordIds: ["k1", "k2", "k3"],
+    mode: "keep" as const,
+  };
+  const projected = await prepareNativeSpeechEdit(await request(f.document), {
+    speech: { cuts: [cut] },
+    captionPairs: [f.pair],
+  });
+  const context = speechPreparationCaptionContext(projected),
+    text = projected.preparation.manifests
+      .flatMap((m) =>
+        m.batches.flatMap((b) =>
+          context.readBatch(m, b.id).cues.map((c) => c.text),
+        ),
+      )
+      .join(" ");
+  expect(text).toBe("GDP growth year");
 });
