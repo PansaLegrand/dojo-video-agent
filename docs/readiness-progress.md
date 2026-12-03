@@ -1,6 +1,33 @@
 # Readiness execution ledger
 
-Started on 2026-11-01. Last updated on 2026-12-03. The harness plan remains the acceptance contract.
+Started on 2026-11-01. Last updated on 2026-12-04. The harness plan remains the acceptance contract.
+
+## R39 · source-aware speech and bounded authoring (2026-12-04)
+
+[Implementation and offline checks complete](speech-workflow-r39-2026-12-03.md);
+**current-product actual-model qualification pending**. Source `d43a57c` plus
+`9fc68ac` adds bounded native schema discovery/context to the speech preparation,
+retained-neighbor translation, owned layout and manual-preserving follow-up work.
+Kit archive `a4b6aebc` and commercial SDK `426bdae2` are exact new candidate bytes;
+engine 1.3.2-rc.1, loop 0.2.0 and stable agent default 0.2.10 are unchanged.
+
+The clean bounded rehearsal passed **6/6 scripted chains, 12/12 turns**, zero
+provider calls, with owned images, exact exports, full AV decode/playback,
+independent source/cue/layout/pixel/audio checks and manual edit preservation.
+Broad gates: agent **1,633 tests/build**; web **6,118 tests / 475 explicit integration
+skips**; worker full build and **166 tests / 19 infrastructure skips** in its staged
+suite. Seven provenance checks audited 65 retained candidates and two historical
+qualified archives with unchanged source-provenance disclosures.
+
+The commercial news schema read exceeded the 192 KiB request guard before another
+provider admission. It remains a genuine failed attempt, alongside the earlier
+translation and local tool-recovery failures. V2/V3/V4 visual evaluators and the
+per-channel audio correction retain original reports/outputs separately. This
+new shared model-context product needs **all six fresh actual-model chains**;
+older successes cannot qualify it. The original ledger is paused at **205 requests /
+US$14.6564775**, no unknown/pending usage, under **US$30 / 240 requests**. A proposed
+360-request amendment remains pending. No default promotion, npm publication,
+R39 deployment or production auth/billing acceptance is claimed.
 
 ## R38 · natural chart creation and follow-ups (2026-12-03)
 

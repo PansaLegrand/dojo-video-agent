@@ -17,8 +17,10 @@ provider credentials and external-job policy remain separate. Synchronization is
 explicit and tested; the repositories do not share one interchangeable server.
 
 The local application selects `local-editor-v14`, using the portable agent kit
-**0.2.10** (0.2.12 for Brand Kits/visual-review candidates) and the host-independent loop **0.2.0**. Engine packages are
-**1.3.1**. These are separate versioned boundaries: a tool-contract change does not
+**0.2.10** (0.2.12 for Brand Kits/visual-review candidates) and the host-independent
+loop **0.2.0**. Installed engine packages are the unpublished **1.3.2-rc.1** candidate;
+published **1.3.1** is the retained registry baseline. These are separate versioned
+boundaries: a tool-contract change does not
 require a renderer or loop rewrite. Older runs retain their bound profiles,
 archived tool/skill contracts and checkpoint semantics rather than upgrading in place.
 See [the profile catalog](../packages/agent-kit/src/catalog.ts) and
@@ -28,6 +30,15 @@ The current profile preserves installed-engine refined-value descriptions and
 formats in graphics discovery. The 19,138-byte descriptor includes a native
 `center bottom` transform-origin example and directs keyframe values to their
 named style grammar. Earlier profile observations retain their archive snapshots.
+
+[R39 candidate runs](speech-workflow-r39-2026-12-03.md) freeze source-word cleanup
+before translating surviving fragment cues, supply bounded retained-neighbor
+context and prepare explicit source-aware layouts through owned drafts. New
+`graphicsSchemaReading: bounded-v1` / `repairContext: bounded-v3` flags add bounded
+schema pages and conservative superseded-feedback compaction; unflagged requests
+retain their original schema replies and context policy. These are kit/native/host
+changes, with no renderer or loop version change. Actual-model qualification of
+this product remains pending.
 
 The local browser-request registry implements source inspection, owned candidate
 previews and Apply-bound export intents. Authorized receipt references hydrate

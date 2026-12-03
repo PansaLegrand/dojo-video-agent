@@ -8,16 +8,22 @@ review mode, which remains available to evaluation hosts and paid/cloud workflow
 
 Date: 2026-11-01
 
-Last reviewed on 2026-11-12
+Last reviewed on 2026-12-04
 
 Status: executing; see [the execution ledger](readiness-progress.md) and
 [2026-11-02 evidence](readiness-report-2026-11-02.md). The
 [Gateway automated GPT gates passed](gateway-readiness-report.md); real-media,
 human and additional capability acceptance remain open.
 
-Current local source selects `local-editor-v14` with kit 0.2.8, loop 0.2.0 and
-engine 1.2.3. The coordinated 0.2.8 local gate passed 968 tests/build and 66 browser
-checks. Sixty-one focused tests and full TypeScript also passed. Validated caption
+Current local source selects `local-editor-v14` with stable kit 0.2.10 and loop
+0.2.0. Brand Kits or `DOJO_VISUAL_REVIEW=1` select candidate 0.2.12; installed engine
+packages are the unpublished 1.3.2-rc.1 candidate, with published 1.3.1 retained as
+the registry baseline. [R39 speech and bounded authoring](speech-workflow-r39-2026-12-03.md)
+has passed implementation/offline gates and still requires six fresh actual-model
+chains. Source, package, CI and deployment outcomes remain separate.
+
+The historical coordinated 0.2.8 / engine 1.2.3 gate passed 968 tests/build and
+66 browser checks. Sixty-one focused tests and full TypeScript also passed. Validated caption
 declarations supply their missing completion checks before freezing, retaining
 all supplied outcomes and the combined 12-check limit. Earlier profiles keep
 their archived contracts and original allowances.
@@ -27,6 +33,10 @@ image/video generation is the optional bounded LH-R15 follow-up. The original
 milestone qualifies user-reviewed editing, while LH-R15 has its own provider
 integration scope. Follow [the current ledger](readiness-progress.md) for release,
 CI, live-provider and human acceptance separately.
+
+The dated plan below retains its original baseline and acceptance questions.
+Use the [current agent map](agent-system.md) for effective run budgets and runtime
+selection, and the ledger for later qualifications.
 
 ## 1. Milestone question and scope
 

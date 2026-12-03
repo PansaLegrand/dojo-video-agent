@@ -28,6 +28,18 @@ capability is accepted; mark plan items complete only with the required evidence
 
 R33–R35 development uses kit **0.2.12**, selected by `DOJO_VISUAL_REVIEW=1` or a saved Brand Kit for new local runs. The default and retained 0.2.10 runs remain on their exact archive; 0.2.11 runs retain their own archive. See [visual review candidate](docs/visual-review-r33-2026-11-21.md). Two bounded actual-model reference comparisons and the later controlled 0.2.12 post-preview repair passed. The R34/R36 campaign closed at 182 requests and US$29.3495895 used/reserved, retaining five unknown outcomes. Brand Kit outputs required saved-result/syntax recovery; the paired matrix remains incomplete. No further paid campaign or default promotion is accepted by that evidence.
 
+R39 current-candidate implementation and offline gates are complete; its new
+bounded-authoring product still needs **six fresh actual-model chains**. Read
+[the R39 handoff](docs/speech-workflow-r39-2026-12-03.md) for exact package hashes,
+retained genuine failures, evaluator corrections and the current acceptance boundary.
+Only new 0.2.12 candidate runs pair `graphicsSchemaReading: bounded-v1` with
+`repairContext: bounded-v3`; old flags and saved profiles remain unchanged.
+Candidate activation remains `DOJO_VISUAL_REVIEW=1` or a Brand Kit. The same
+US$30 / 240-request campaign is paused at 205 requests / US$14.6564775; the request
+for a 360-request ceiling is pending and does not authorize further spending by
+itself. Do not infer actual-model acceptance, direct MCP parity or deployment
+from the six scripted chains, source gates or package installation.
+
 The current released creative-skill build is kit **0.2.10** under
 local v14/commercial v15. New local runs freeze their skill instructions; accepted
 0.2.9 runs use the retained exact archive. Folder-based `skills/<name>/SKILL.md`
@@ -35,7 +47,8 @@ packs are supported alongside existing flat Markdown. Source, registry publicati
 `docs/creative-skill-visual-direction-2026-11-18.md` and the commercial release ledger.
 
 The current stable source starts new unbranded runs with `local-editor-v14`, agent kit **0.2.10**
-and loop **0.2.0**, consuming published engine **1.3.1**. Earlier runs use their
+and loop **0.2.0**. Installed engine packages are the verified unpublished
+**1.3.2-rc.1** candidate; published **1.3.1** is the retained registry baseline. Earlier runs use their
 retained profile/coordinator archives. The commercial counterpart is
 `commercial-editing-v15`. Check [the agent map](docs/agent-system.md) and
 [execution ledger](docs/readiness-progress.md) before describing acceptance.
@@ -270,13 +283,14 @@ one paid generation; read its flags and preserve failed reports before using it.
 Keep the marked `dojo-demo-gallery` sections in the agent and engine READMEs aligned when adding or changing public demos. Mirror the approved showcase media with matching hashes, include every individual film in the expandable gallery, and adapt editing/source links to the owning repository. Preserve each demo's authored or recovered provenance; an attractive export does not establish autonomous model qualification.
 
 
-## Current local texture-compatibility candidate (2026-11-24)
+## Historical texture-compatibility candidate (2026-11-24)
 
-The four-task editor follow-up uses verified local engine **1.3.2-rc.0** tarballs
+The four-task editor follow-up used verified local engine **1.3.2-rc.0** tarballs
 from engine source `bfe2af6`, because 1.3.1 rejected the editor's namespaced image
 IDs in 3D material textures. This is an unpublished candidate, not a registry
-release or a production deployment. `config/engine-release.json`, the npm lockfile
-and `vendor/engine-candidates/` bind the exact retained bytes; the accepted 1.3.1
+release or a production deployment. Its record is retained in
+`config/engine-release-1.3.2-rc.0.json` and `vendor/engine-candidates/`; current
+`config/engine-release.json` and the npm lockfile instead bind 1.3.2-rc.1. The accepted 1.3.1
 registry record remains in `config/engine-release-1.3.1.json`. No renderer source
 fork or TypeScript source alias is used. Scene v1 and extension v1 remain unchanged.
 Agent kit/loop defaults and the 0.2.12 development-selection rules remain as above;

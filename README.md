@@ -256,12 +256,19 @@ Chat + tools ────┘
 
 Both editing paths share the document and history. The host validates scope, source evidence, locks, and revisions before applying an edit. The agent can inspect sources, read skills, ask structured questions, and prepare dependent stages. Registered browser tools support consented source sampling, candidate previews, one verified correction round, and export tied to the applied revision.
 
-The stable source default is **local-editor-v14**, using **agent kit 0.2.10**, **loop 0.2.0**, and published **engine 1.3.1**. Brand Kits or `DOJO_VISUAL_REVIEW=1` select the 0.2.12 candidate. New local runs retain explicit authoring/visibility policies; saved runs keep their original policies. Older saved runs retain their original behavior and budgets. The latest shared editing behavior is reused by the commercial host through its own adapters; commercial services are not copied into this app.
+The stable agent default is **local-editor-v14**, using **agent kit 0.2.10** and **loop 0.2.0**. The installed engine is the unpublished **1.3.2-rc.1** upstream candidate; published **1.3.1** remains the retained registry baseline. Brand Kits or `DOJO_VISUAL_REVIEW=1` select the **0.2.12 agent candidate**. New local runs retain explicit authoring/visibility policies; saved runs keep their original policies. Older saved runs retain their original behavior and budgets. The latest shared editing behavior is reused by the commercial host through its own adapters; commercial services are not copied into this app.
 
 - **Web → agent:** selected editor components, managed and checked by file hashes.
-- **Engine → both apps:** published rendering/playback/export packages at exact versions.
+- **Engine → both apps:** exact versioned rendering/playback/export packages, including verified upstream candidate bundles.
 - **Agent → commercial host:** portable agent loop, tool contracts, and skills.
 - **Editing semantics:** some shared helpers plus separate kernels checked against the same conformance cases; there is no automatic whole-product sync. [Remaining differences](docs/open-source-scope.md#remaining-source-differences) include a bounded capability-target schema description gap.
+
+The [R39 speech candidate](docs/speech-workflow-r39-2026-12-03.md) adds cleanup
+before translation, retained source-cue context, source-aware captions/callouts,
+manual-preserving follow-ups and bounded schema discovery. All six scripted
+chains/twelve turns passed with real browser/media checks and zero provider calls.
+The current product still needs six fresh actual-model chains; stable defaults
+are unchanged, and direct MCP tool parity is not claimed.
 
 See [the scope policy](docs/open-source-scope.md), [synchronization evidence](docs/synchronization-readiness-2026-11-08.md), and [UI sync instructions](docs/syncing-product-ui.md).
 
@@ -279,7 +286,7 @@ Start with [the guided walkthrough](docs/learn-the-harness.md) and [architecture
 | `packages/ui/src/host/`                              | Local user, copy, and provider adapters                             |
 | `apps/server/src/`                                   | Local files, durable runs, consent, provider settings, and receipts |
 
-The **0.2.10 development candidate** adds seven visual skill packs: branded
+The **0.2.10 skill catalog** includes seven visual skill packs: branded
 endings, charts, festival motion, kinetic typography, presentation motion,
 product walkthroughs and 3D scenes. Each has motion guidance and a reference
 board, loaded when selected. Try short briefs such as “Animate MAKE EVERY FRAME

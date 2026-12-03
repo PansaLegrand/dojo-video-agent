@@ -6,6 +6,9 @@ and all previous archives. Brand Kits or `DOJO_VISUAL_REVIEW=1` select candidate
 is **1.3.1**; the current local package candidate is **1.3.2-rc.1**.
 [R38 chart qualification](chart-workflow-r38-2026-12-02.md) passed four chains /
 eight turns at 122 requests / US$8.4766955, without default promotion.
+[R39 speech implementation](speech-workflow-r39-2026-12-03.md) and its six-chain
+scripted browser/media gate passed. The current bounded-authoring product needs
+six fresh actual-model chains; earlier product passes cannot be pooled into it.
 The controlled R33 repair passed, while the unassisted R34 sequence and paired
 R36 comparison remain incomplete. See [current qualification](creative-qualification-r36-2026-11-22.md).
 New local-v14 and external MCP reviews freeze `requiredTextLayout: sampled-v3` / `authoringGuide: complete-v1`;
@@ -445,3 +448,33 @@ one explicitly corrected evaluator false rejection remain retained. V2 regrades
 and a copied-store continuation reused original outputs without regenerating the
 creation. This fixed-data candidate result does not close the earlier broader
 workflow matrix or establish default promotion, npm release or deployment.
+
+
+## R39 speech preparation, preserving edits and bounded discovery
+
+New candidate runs freeze `speechAuthoring: source-plan-v1`,
+`speechContext: retained-neighbors-v1`, `speechPreview: owned-v1`,
+`graphicsSchemaReading: bounded-v1` and `repairContext: bounded-v3`. Stable kit
+0.2.10 and saved flag-absent/v1/v2 requests keep their original behavior.
+
+The native speech stage port replays validated source-word cuts before freezing
+fragment caption manifests. Readers expose the original snapshot, projected
+candidate identity, pagination and retained neighboring source cues; only active
+cues are translation targets. Assembly adds the prepared prefix exactly once and
+uses the current owned draft. Supported follow-ups preserve manual cue text/style,
+source audio/timing and unrelated items. Layout binds declared protected regions
+to owned source frames and supports contained-picture gutters, without automatic
+face/OCR detection or continuous visual-coverage claims.
+
+Opted-in schema readers return an overview or exact path/cursor pages, bounded to
+5,120 UTF-8 bytes before host guidance (6,144 after decoration). The v3 transport
+can remove superseded effect-free layout failures only after a matching successful
+preparation; it retains authoritative evidence, current state and recent feedback.
+The existing request limits are unchanged. Commercial hosts require
+`native-bounded-authoring-context-v1` before funding.
+
+Local activation is `DOJO_VISUAL_REVIEW=1` or a Brand Kit; the commercial counterpart
+uses `VIDEO_AGENT_RUNTIME=harness-tools-v13` or a Brand Kit. This is editor/runtime
+integration, not direct MCP tool parity. [The R39 record](speech-workflow-r39-2026-12-03.md)
+separates current source/package and scripted checks from pending actual-model
+qualification, retained failures, publication and deployment.
