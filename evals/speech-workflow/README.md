@@ -105,3 +105,30 @@ cloud-job acceptance. Source geometry metrics may be estimated; decoded pixels
 and independent visual review remain separate. Audio correlation establishes
 source integrity, not new ASR or human listening preference. Passing this small
 matrix would not establish general multilingual speech quality/default promotion.
+
+## Retained offline integration findings
+
+The first scripted rehearsal stopped on two driver mistakes: it re-sent a partial
+review checklist after native caption-pair requirements were frozen, and it read
+a nonexistent source-window `duration` field when selecting preview frames. The
+runtime rejected both; the scripted driver now uses the frozen checklist and
+computes frames from inspected `from/startMs/endMs/rate`. Original failure:
+`test-results/speech-workflow-r39-2026-12-03/offline-1796310802754/`.
+
+The next rehearsal passed four A/B host chains (eight turns). The local C
+creation passed all edit, cue, layout, preview and export checks, but audio-v1
+reported gain √2. A separate source/export L/R audit found unity gain on both
+output channels: the source was mono and the export duplicated it into stereo;
+FFmpeg's default equal-power stereo downmix introduced the comparison bias.
+That original audio-v1 report and cohort status remain unchanged under
+`test-results/speech-workflow-r39-2026-12-03/offline-1796310961313/`.
+
+`auditSpeechAudio` and the v1 criteria remain available for reproducibility.
+The runner now selects **speech-pcm-source-alignment-v2**: explicit arithmetic
+channel means plus independent L/R checks for known mono/stereo mappings.
+Correlation, gain, timing and local-window thresholds are unchanged. A muted
+channel plus doubled opposite channel cannot hide behind a correct mean;
+multichannel and stereo→mono mappings are explicitly unsupported. Separate
+saved-output v2 comparisons do not regenerate outputs or overwrite v1 reports.
+The final six-chain proof must use the refreshed word-boundary-safe source and
+v2 audio audit; these intermediate rehearsals are not final qualification.
